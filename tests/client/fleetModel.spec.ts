@@ -383,7 +383,7 @@ describe('fleetModel', () => {
 })
 
 describe('fleetTab', () => {
-  const NS = 'dsh-context'
+  const NS = 'dsh-context-superagent'
 
   function view(): ReactElement {
     return h('div', { className: 'fleet-view' }, 'fleet')

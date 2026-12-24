@@ -55,21 +55,21 @@ function scopeWith(snapshot: { status: string; value: unknown; writable: boolean
 
 describe('client entry: identity and dictionaries', () => {
   test('name and inject declare the plugin identity; apply registers all locale dictionaries and dispose removes them', () => {
-    assert.equal(name, 'dsh-context')
+    assert.equal(name, 'dsh-context-superagent')
     assert.deepEqual(inject, ['slots', 'locale'])
 
     const ctx = new TestClientCtx()
     applyTo(ctx)
-    const dicts = ctx.locale.namespaces.get('dsh-context')
+    const dicts = ctx.locale.namespaces.get('dsh-context-superagent')
     assert.ok(dicts)
     for (const [locale, dict] of Object.entries(DICTS)) assert.equal(dicts[locale], dict)
-    assert.equal(ctx.locale.bind('dsh-context')('tab.context'), 'Context')
+    assert.equal(ctx.locale.bind('dsh-context-superagent')('tab.context'), 'Context')
     ctx.dispose()
-    assert.equal(ctx.locale.namespaces.has('dsh-context'), false)
+    assert.equal(ctx.locale.namespaces.has('dsh-context-superagent'), false)
 
     const zh = new TestClientCtx({ locale: 'zh' })
     applyTo(zh)
-    assert.equal(zh.locale.bind('dsh-context')('tab.context'), '上下文')
+    assert.equal(zh.locale.bind('dsh-context-superagent')('tab.context'), '上下文')
     zh.dispose()
   })
 })
@@ -84,7 +84,7 @@ describe('client entry: conversation.view slot', () => {
     assert.equal(contextTab.registration.name, 'conversation.view')
     assert.equal(contextTab.registration.id, 'context')
     assert.equal(contextTab.registration.order, 20)
-    assert.equal(contextTab.registration.locale, 'dsh-context')
+    assert.equal(contextTab.registration.locale, 'dsh-context-superagent')
     assert.equal(contextTab.registration.label?.(), 'Context')
     const contextEl = contextTab.component({ sessionId: 's1', useProjection: () => {} }) as ReactElement
     assert.equal((contextEl.type as { name: string }).name, 'ContextView')
@@ -92,7 +92,7 @@ describe('client entry: conversation.view slot', () => {
     assert.equal(fleetTab.registration.name, 'conversation.view')
     assert.equal(fleetTab.registration.id, 'fleet')
     assert.equal(fleetTab.registration.order, 30)
-    assert.equal(fleetTab.registration.locale, 'dsh-context')
+    assert.equal(fleetTab.registration.locale, 'dsh-context-superagent')
     assert.equal(fleetTab.registration.label?.(), 'Fleet')
     const fleetEl = fleetTab.component({ sessionId: 's1', useProjection: () => {} }) as ReactElement
     assert.equal((fleetEl.type as { name: string }).name, 'FleetView')
@@ -118,7 +118,7 @@ describe('client entry: assistant-actions seat', () => {
     assert.equal(registration.name, 'conversation.chat.assistant-actions')
     assert.equal(registration.id, 'context-jump')
     assert.equal(registration.order, 20, 'right of the shipped feedback entry')
-    assert.equal(registration.locale, 'dsh-context')
+    assert.equal(registration.locale, 'dsh-context-superagent')
 
     assert.equal(typeof component, 'function')
     assert.equal(typeof component({ messageId: 'm1' }), 'object')
@@ -134,9 +134,9 @@ describe('client entry: Session panel section', () => {
     assert.equal(entries.length, 1)
     const { registration, component } = entries[0]
     assert.equal(registration.name, 'conversation.session.panel.section')
-    assert.equal(registration.id, 'dsh-context')
+    assert.equal(registration.id, 'dsh-context-superagent')
     assert.equal(registration.order, 10, 'directly below the built-in Environment section')
-    assert.equal(registration.locale, 'dsh-context')
+    assert.equal(registration.locale, 'dsh-context-superagent')
     assert.equal(registration.label?.(), 'Context')
     const el = component({ sessionId: 's1', useProjection: () => {} }) as ReactElement
     assert.equal(typeof el.type, 'function')
@@ -240,7 +240,7 @@ describe('client entry: conversation.input.overlay slot', () => {
     assert.equal(registration.name, 'conversation.input.overlay')
     assert.equal(registration.id, 'context-modal')
     assert.equal(registration.order, 10)
-    assert.equal(registration.locale, 'dsh-context')
+    assert.equal(registration.locale, 'dsh-context-superagent')
 
     const face = registration.inject?.('sess-1') as { hooks: { contextModal: ModalStore } }
     assert.equal(face.hooks.contextModal, modalStoreOf('sess-1'))
@@ -263,7 +263,7 @@ describe('client entry: Context Insights page seats', () => {
 
     const entries = ctx.slots.of('sidebar.panellist')
     assert.equal(entries.length, 1)
-    assert.equal(entries[0].registration.id, 'dsh-context', 'the entry id addresses the main panel')
+    assert.equal(entries[0].registration.id, 'dsh-context-superagent', 'the entry id addresses the main panel')
     ctx.dispose()
   })
 })
@@ -315,17 +315,17 @@ describe('client entry: configForms inject', () => {
     const scope = makeScope({ status: 'ready', value: { defaultTimelineMode: 'delta' }, writable: true })
     const forms = fakeConfigForms(scope)
     ctx.setService('configForms', forms)
-    assert.deepEqual(forms.gets, ['dsh-context'])
+    assert.deepEqual(forms.gets, ['dsh-context-superagent'])
     assert.equal(scope.subscribes, 1, 'the settings store attached to the form')
-    assert.deepEqual(forms.whileServedCalls, [['dsh-context']])
+    assert.deepEqual(forms.whileServedCalls, [['dsh-context-superagent']])
     assert.equal(ctx.slots.of('plugins.bundle.config').length, 0)
     const disposeRegistration = forms.register()
     const entries = ctx.slots.of('plugins.bundle.config')
     assert.equal(entries.length, 1)
     const registration = entries[0].registration as never as { name: string; key?: string; locale?: string; inject?: () => unknown }
     assert.equal(registration.name, 'plugins.bundle.config')
-    assert.equal(registration.key, 'dsh-context')
-    assert.equal(registration.locale, 'dsh-context')
+    assert.equal(registration.key, 'dsh-context-superagent')
+    assert.equal(registration.locale, 'dsh-context-superagent')
     const face = registration.inject?.() as { hooks: { contextSettings: { getSnapshot(): SettingsState } }; set: (field: SettingsField, value: string) => void }
     assert.equal(face.hooks.contextSettings.getSnapshot().mode, 'delta', 'the card reads the form snapshot')
     face.set('defaultToolSort', 'name')
@@ -355,7 +355,7 @@ describe('client entry: right Sidebar Context tab', () => {
       },
     })
     assert.equal(definitions.length, 1)
-    assert.equal(definitions[0].id, 'dsh-context')
+    assert.equal(definitions[0].id, 'dsh-context-superagent')
     const bodies = ctx.slots.of('sidebar.right.pane.tab')
     assert.equal(bodies.length, 1)
     ctx.dispose()

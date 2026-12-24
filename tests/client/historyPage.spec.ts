@@ -534,7 +534,7 @@ describe('historyPage', () => {
 })
 
 describe('insightPage', () => {
-  const NS = 'dsh-context'
+  const NS = 'dsh-context-superagent'
 
   function page(_props: { sessionId?: string } & Record<string, unknown>): null {
     return null

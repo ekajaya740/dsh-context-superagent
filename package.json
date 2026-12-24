@@ -1,16 +1,16 @@
 {
-  "name": "dsh-context",
-  "version": "0.99.1",
-  "description": "A DeepSeek Harness plugin for context insight and management, with context dashboard and context command, for understanding how the context is made of, and how it evolves.",
+  "name": "dsh-context-superagent",
+  "version": "0.99.1-superagent.0",
+  "description": "A DeepSeek Harness plugin forked from dsh-context to align context and Fleet views with Superagent sessions.",
   "icon": "icon.svg",
   "author": "bowenliang123",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bowenliang123/dsh-context.git"
+    "url": "git+https://github.com/ekajaya740/dsh-context-superagent.git"
   },
-  "homepage": "https://github.com/bowenliang123/dsh-context",
+  "homepage": "https://github.com/ekajaya740/dsh-context-superagent",
   "bugs": {
-    "url": "https://github.com/bowenliang123/dsh-context/issues"
+    "url": "https://github.com/ekajaya740/dsh-context-superagent/issues"
   },
   "type": "module",
   "engines": {
@@ -94,7 +94,8 @@
     "plugin",
     "context",
     "token",
-    "ui"
+    "ui",
+    "superagent"
   ],
   "license": "Apache-2.0",
   "dependencies": {

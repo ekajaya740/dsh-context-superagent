@@ -601,7 +601,7 @@ describe('revealScroll', () => {
 })
 
 describe('sidebar', () => {
-  const NS = 'dsh-context'
+  const NS = 'dsh-context-superagent'
 
   function registry(): { definitions: SidebarTabDefinitionLike[]; disposed: number; register: (d: SidebarTabDefinitionLike) => () => void } {
     const rec = {

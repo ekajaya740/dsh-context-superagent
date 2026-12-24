@@ -82,7 +82,7 @@ describe('viewFocus', () => {
         },
       })
       assert.equal(openContextSidebar(asClientCtx(ctx)), true)
-      assert.deepEqual(opened, ['dsh-context'])
+      assert.deepEqual(opened, ['dsh-context-superagent'])
 
       assert.equal(openContextSidebar(asClientCtx(new TestClientCtx())), false)
       assert.equal(openContextSidebar(asClientCtx(new TestClientCtx({ services: { sidebarRight: {} } }))), false)

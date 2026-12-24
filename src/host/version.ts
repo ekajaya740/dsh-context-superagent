@@ -10,7 +10,7 @@ const RUNNING_PROBE_PACKAGES = ['@deepseek-ai/dsh-session', '@deepseek-ai/dsh-se
 
 const HOME_PROBE_PACKAGES = ['@deepseek-ai/dsh', ...LIBRARY_PROBE_PACKAGES] as const
 
-export function ownPackageRoot(resolve: () => string = () => import.meta.resolve('dsh-context/package.json')): string {
+export function ownPackageRoot(resolve: () => string = () => import.meta.resolve('dsh-context-superagent/package.json')): string {
   try {
     return dirname(fileURLToPath(resolve()))
   } catch {

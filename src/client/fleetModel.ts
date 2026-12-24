@@ -8,6 +8,7 @@ import { teamOf, type FleetTeam } from './fleetTeam'
 import { subscribeInvalidations } from './invalidation'
 import { retentionOf } from './retention'
 import { asRecord, type ClientCtx } from './services'
+import { useSuperagentFleetOverlay } from './superagentFleet'
 
 export interface FleetModel {
   forest: AgentForest | null
@@ -55,6 +56,7 @@ function headNeedsRefresh(head: ContextTimeline): boolean {
 export function useFleetModel(ctx: ClientCtx, heads: AgentHeads, sessionId: string | undefined, self: AgentSelfStats | undefined, active: boolean, coalesceMs = 0): FleetModel {
   const face = useMemo(() => (active ? sessionsFaceOf(ctx) : null), [ctx, active])
   const snapshot = useSessionsSnapshot(face, coalesceMs)
+  const superagentOverlay = useSuperagentFleetOverlay(active)
 
   useEffect(() => {
     if (face === null || typeof sessionId !== 'string' || sessionId === '') return
@@ -83,7 +85,7 @@ export function useFleetModel(ctx: ClientCtx, heads: AgentHeads, sessionId: stri
     [landed],
   )
 
-  const forest = useMemo(() => agentForestOf(snapshot, sessionId, self, landed), [snapshot, sessionId, self, landed])
+  const forest = useMemo(() => agentForestOf(snapshot, sessionId, self, landed, superagentOverlay), [snapshot, sessionId, self, landed, superagentOverlay])
 
   useEffect(() => {
     requested.current.clear()

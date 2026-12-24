@@ -589,7 +589,7 @@ describe('Multi-Agent Fleet', () => {
       tab.remove()
     }
     await click(query(selfLane, '[aria-label="Open session"]'))
-    assert.deepEqual(sidebarOpened, ['dsh-context'])
+    assert.deepEqual(sidebarOpened, ['dsh-context-superagent'])
     assert.deepEqual(opened, ['w2'])
     await m.unmount()
     ctx.dispose()

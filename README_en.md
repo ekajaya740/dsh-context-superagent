@@ -1,6 +1,17 @@
 ![Social preview](https://cdn.jsdelivr.net/gh/bowenliang123/dsh-context@main/docs/social-preview.png)
 
-# dsh-context
+# dsh-context-superagent
+
+> **Superagent fork.** `dsh-context-superagent` is an open-source fork of [dsh-context](https://github.com/bowenliang123/dsh-context) (Apache-2.0, upstream commit `d6a29c8`, version `0.99.1`). The original project and its contributors remain credited in `LICENSE`, `NOTICE`, and this README. This fork registers as `dsh-context-superagent`, keeps the upstream `/api/dsh-context/*` routes for compatibility with Superagent's client, and aligns the Fleet view with Superagent Sessions.
+>
+> When Superagent is running on the same DSH host, the Fleet view reads `GET /orchestrator/api/fleet` and attaches Superagent `worker-*` Sessions below the main Session with their Ticket titles. Without Superagent, the fork behaves like upstream `dsh-context`.
+>
+> Install beside a Superagent profile (replacing upstream `dsh-context`):
+>
+> ```sh
+> dsh plugin --profile superagent remove dsh-context
+> dsh plugin --profile superagent add link:/absolute/path/to/dsh-context-superagent
+> ```
 
 [简体中文](https://github.com/bowenliang123/dsh-context/blob/main/README.md) · [English](https://github.com/bowenliang123/dsh-context/blob/main/README_en.md) · [日本語](https://github.com/bowenliang123/dsh-context/blob/main/README_ja.md) · [Español](https://github.com/bowenliang123/dsh-context/blob/main/README_es.md) · [Français](https://github.com/bowenliang123/dsh-context/blob/main/README_fr.md) · [Deutsch](https://github.com/bowenliang123/dsh-context/blob/main/README_de.md) · [Русский](https://github.com/bowenliang123/dsh-context/blob/main/README_ru.md) · [Português](https://github.com/bowenliang123/dsh-context/blob/main/README_pt.md)
 

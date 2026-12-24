@@ -2,11 +2,11 @@ import type { Translate } from './i18n'
 import { ContextIcon, makeContextTabTitle } from './icon'
 import type { ClientCtx, ContextViewProps, ShortcutsFace, SidebarCommandFace, SidebarTabsFace } from './services'
 
-export const SIDEBAR_CONTEXT_ID = 'dsh-context'
+export const SIDEBAR_CONTEXT_ID = 'dsh-context-superagent'
 
-export const SIDEBAR_CONTEXT_KIND = 'dsh-context'
+export const SIDEBAR_CONTEXT_KIND = 'dsh-context-superagent'
 
-export const CONTEXT_SHORTCUT_ID = 'dsh-context.open'
+export const CONTEXT_SHORTCUT_ID = 'dsh-context-superagent.open'
 
 const GUIDE_ORDER = 20
 

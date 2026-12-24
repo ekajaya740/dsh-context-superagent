@@ -2,5 +2,5 @@
 # (a plain Cordis plugin); the `dsh.client` declaration makes the web app load
 # its ./client bundle as the browser half.
 - insert:
-    - id: dsh-context
-      name: dsh-context
+    - id: dsh-context-superagent
+      name: dsh-context-superagent

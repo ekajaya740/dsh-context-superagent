@@ -703,7 +703,7 @@ describe('contextJump', () => {
       try {
         const m = await mount(h(SidebarJump, { messageId: 'msg-4', sessionId: SESSION, ...chatWith([reply]) }))
         await click(query(m.container, 'button.lc-jump'))
-        assert.deepEqual(opened, ['dsh-context'], 'the sidebar Context tab was opened by kind')
+        assert.deepEqual(opened, ['dsh-context-superagent'], 'the sidebar Context tab was opened by kind')
         assert.equal(takeContextFocus(SESSION), 4, 'the clicked reply’s request seq rides the relay')
         assert.equal(contextClicks, 0, 'the conversation tab was not touched')
         await m.unmount()

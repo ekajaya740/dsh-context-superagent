@@ -1,0 +1,14 @@
+dsh-context-superagent
+Copyright 2026 ekajaya740 and contributors
+
+This project is a fork of dsh-context:
+  https://github.com/bowenliang123/dsh-context
+  Upstream commit: d6a29c8cf17e00ed1080615f15de50a980007c1d
+  Upstream version: 0.99.1
+  Upstream license: Apache License 2.0
+
+The original dsh-context project is Copyright bowenliang123 and contributors.
+The fork preserves the Apache License 2.0 and keeps the upstream project and
+license links in its README and source metadata. Changes in this fork align the
+Fleet view with Superagent worker Sessions and rename the plugin to
+dsh-context-superagent.

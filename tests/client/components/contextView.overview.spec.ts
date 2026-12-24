@@ -393,7 +393,7 @@ describe('contextView.agentNetwork', () => {
       const View = makeView(new TestClientCtx({ services: { sessions: selfOnly(), sidebarRight: sidebar } }))
       const m = await mount(h(View, { sessionId: 'sv-self', useProjection: projectionsFor(richTimeline()) }))
       await click(query(m.container, '.lc-ledger-team-head'))
-      assert.deepEqual(opened, ['dsh-context'], 'the sidebar panel whose Context tab holds the card')
+      assert.deepEqual(opened, ['dsh-context-superagent'], 'the sidebar panel whose Context tab holds the card')
       await m.unmount()
 
       const bare = makeView(new TestClientCtx({ services: { sessions: selfOnly() } }))

@@ -35,7 +35,7 @@ import { detectHarnessVersion } from './version'
 import { watchVersionChannel } from './versionRoute'
 import { watchDetailPresence } from './watchRoute'
 
-export const name = 'dsh-context'
+export const name = 'dsh-context-superagent'
 
 const OVERVIEW_WARM_DELAY_MS = 100
 

@@ -1,6 +1,17 @@
 ![Social preview](https://cdn.jsdelivr.net/gh/bowenliang123/dsh-context@main/docs/social-preview.png)
 
-# dsh-context
+# dsh-context-superagent
+
+> **Superagent 分支。** `dsh-context-superagent` 是 [dsh-context](https://github.com/bowenliang123/dsh-context) 的开源分支（Apache-2.0，上游提交 `d6a29c8`，版本 `0.99.1`）。原项目与贡献者在 `LICENSE`、`NOTICE` 和本 README 中保留署名。本分支注册为 `dsh-context-superagent`，保留上游 `/api/dsh-context/*` 路由以兼容 Superagent 客户端，并让 Fleet 视图对齐 Superagent Session。
+>
+> 当同一 DSH Host 上运行 Superagent 时，Fleet 视图读取 `GET /orchestrator/api/fleet`，把 Superagent 的 `worker-*` Session 挂到主 Session 下并显示工单标题。没有 Superagent 时行为与上游 `dsh-context` 相同。
+>
+> 在 Superagent profile 中安装（替换上游 `dsh-context`）：
+>
+> ```sh
+> dsh plugin --profile superagent remove dsh-context
+> dsh plugin --profile superagent add link:/absolute/path/to/dsh-context-superagent
+> ```
 
 [简体中文](https://github.com/bowenliang123/dsh-context/blob/main/README.md) · [English](https://github.com/bowenliang123/dsh-context/blob/main/README_en.md) · [日本語](https://github.com/bowenliang123/dsh-context/blob/main/README_ja.md) · [Español](https://github.com/bowenliang123/dsh-context/blob/main/README_es.md) · [Français](https://github.com/bowenliang123/dsh-context/blob/main/README_fr.md) · [Deutsch](https://github.com/bowenliang123/dsh-context/blob/main/README_de.md) · [Русский](https://github.com/bowenliang123/dsh-context/blob/main/README_ru.md) · [Português](https://github.com/bowenliang123/dsh-context/blob/main/README_pt.md)
 

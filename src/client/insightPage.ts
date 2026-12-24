@@ -5,7 +5,7 @@ import type { ClientCtx } from './services'
 import type { ContextSettings } from './settings'
 import { watchGate } from './toggleGate'
 
-export const INSIGHT_PANEL_ID = 'dsh-context'
+export const INSIGHT_PANEL_ID = 'dsh-context-superagent'
 
 export const INSIGHT_PANEL_ORDER = 20
 

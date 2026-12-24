@@ -46,7 +46,7 @@ describe('UpdatePill', () => {
     assert.equal(String(fetchMock.mock.calls[0]?.[0]), 'api/dsh-context/version')
     assert.deepEqual(JSON.parse((fetchMock.mock.calls[0]?.[1] as { body: string }).body), {})
     const pill = query(m.container, '.lc-ov-update')
-    assert.equal(pill.getAttribute('href'), 'https://github.com/bowenliang123/dsh-context/releases/latest')
+    assert.equal(pill.getAttribute('href'), 'https://github.com/ekajaya740/dsh-context-superagent/releases/latest')
     assert.equal(pill.getAttribute('target'), '_blank')
     assert.equal(pill.getAttribute('rel'), 'noreferrer')
     assertElementText(pill, '.lc-ov-update-label', 'Update')
@@ -59,7 +59,7 @@ describe('UpdatePill', () => {
       prevented = (event as MouseEvent).defaultPrevented
     })
     fireClick(pill)
-    assert.deepEqual(opened, ['dsh-context'], 'the pill jumps through the Plugins panel navigator')
+    assert.deepEqual(opened, ['dsh-context-superagent'], 'the pill jumps through the Plugins panel navigator')
     assert.equal(prevented, true, 'the GitHub release-notes link stays unpainted')
     await m.unmount()
   })

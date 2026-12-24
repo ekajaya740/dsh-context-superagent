@@ -3,6 +3,7 @@ import type { PartsPart } from './categories'
 import { mergeCostUsage } from './cost'
 import { headlineOf, occupancyPercent, type Headline } from './headline'
 import { asRecord, contextBreakdownOf, contextPressureOf, numOf, timelineOf, tokenUsageOf, activeMsOf } from './services'
+import type { SuperagentFleetOverlay } from './superagentFleet'
 
 export interface SessionsFaceLike {
   list?: { getSnapshot(): unknown; subscribe(fn: () => void): () => void }
@@ -252,11 +253,35 @@ export function subagentListOf(snapshot: unknown, currentId: string | undefined)
     .map(({ id, row }) => ({ id, label: agentIdentityOf(row.projections?.subagent)?.label ?? row.title ?? row.displayTitle ?? id, running: row.running, updatedAt: row.updatedAt }))
 }
 
-export function agentForestOf(snapshot: unknown, currentId: string | undefined, self?: AgentSelfStats, fetched?: ReadonlyMap<string, unknown>): AgentForest | null {
+function superagentOverlayOf(rows: Map<string, AgentRow>, currentId: string | undefined, overlay?: SuperagentFleetOverlay | null): void {
+  if (overlay === undefined || overlay === null || currentId !== overlay.routerId) return
+  for (const agent of overlay.agents.values()) {
+    if (agent.role !== 'worker') continue
+    const existing = rows.get(agent.id)
+    const label = agent.title ?? agent.ticketId ?? agent.id
+    rows.set(agent.id, {
+      ...(existing ?? { running: agent.status === 'running', blank: false, updatedAt: 0 }),
+      parentId: overlay.routerId,
+      origin: 'subagent',
+      title: label,
+      displayTitle: label,
+      projections: { ...existing?.projections, subagent: { mode: 'continuable', label } },
+    })
+  }
+}
+
+export function agentForestOf(
+  snapshot: unknown,
+  currentId: string | undefined,
+  self?: AgentSelfStats,
+  fetched?: ReadonlyMap<string, unknown>,
+  overlay?: SuperagentFleetOverlay | null,
+): AgentForest | null {
   const rows = familyRowsOf(snapshot, currentId)
   if (rows === null || currentId === undefined || currentId === '') return null
 
   if (!rows.has(currentId)) rows.set(currentId, { running: false, blank: false, updatedAt: 0 })
+  superagentOverlayOf(rows, currentId, overlay)
 
   let root = currentId
   const chain = new Set<string>([currentId])

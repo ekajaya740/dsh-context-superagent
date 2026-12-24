@@ -179,7 +179,7 @@ describe('index', () => {
     })
 
     test('module shape is the sessionProjections inject gate, and all three units serve folded views over real appends', async () => {
-      assert.equal(name, 'dsh-context')
+      assert.equal(name, 'dsh-context-superagent')
       assert.deepEqual(inject, ['sessionProjections'])
       const { ctx } = await boot()
       const session = ctx.sessions.create()

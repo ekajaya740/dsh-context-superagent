@@ -606,13 +606,13 @@ describe('route', () => {
 
     test('the label option names the failing read; the route stands in when absent', async () => {
       stubFetch(() => ({ ok: false, status: 500, json: async () => ({ ok: true, value: 1 }) }))
-      await assert.rejects(postRoute('api/route', {}, decodeNumber, { label: 'detail' }), /dsh-context: detail route HTTP 500/)
+      await assert.rejects(postRoute('api/route', {}, decodeNumber, { label: 'detail' }), /dsh-context-superagent: detail route HTTP 500/)
       stubFetch(() => ({ ok: true, status: 200, json: async () => ({ ok: false }) }))
-      await assert.rejects(postRoute('api/route', {}, decodeNumber, { label: 'detail' }), /dsh-context: detail read failed/)
+      await assert.rejects(postRoute('api/route', {}, decodeNumber, { label: 'detail' }), /dsh-context-superagent: detail read failed/)
       stubFetch(() => envelope('junk'))
-      await assert.rejects(postRoute('api/route', {}, decodeNumber, { label: 'detail' }), /dsh-context: detail read malformed/)
+      await assert.rejects(postRoute('api/route', {}, decodeNumber, { label: 'detail' }), /dsh-context-superagent: detail read malformed/)
       stubFetch(() => ({ ok: false, status: 500, json: async () => ({}) }))
-      await assert.rejects(postRoute('api/route', {}, decodeNumber), /dsh-context: api\/route route HTTP 500/)
+      await assert.rejects(postRoute('api/route', {}, decodeNumber), /dsh-context-superagent: api\/route route HTTP 500/)
     })
   })
 
@@ -672,7 +672,7 @@ describe('route', () => {
 
     test('a malformed decoded payload throws and transport defects reject', async () => {
       stubFetch(() => envelope('junk'))
-      await assert.rejects(postRouteEnvelope('api/route', {}, decodeNumber, { label: 'overview' }), /dsh-context: overview read malformed/)
+      await assert.rejects(postRouteEnvelope('api/route', {}, decodeNumber, { label: 'overview' }), /dsh-context-superagent: overview read malformed/)
       stubFetch(() => envelope(null, 502))
       await assert.rejects(postRouteEnvelope('api/route', {}, decodeNumber), /route HTTP 502/)
       stubFetch(() => ({ ok: false, status: 500, json: async () => ({}) }))

@@ -9,7 +9,7 @@ function ctxReturningModules(face: unknown): ClientCtx {
 }
 
 function countTags(tagId: string): number {
-  return document.head.querySelectorAll(`style[data-plugin="dsh-context"][data-plugin-css="${tagId}"]`).length
+  return document.head.querySelectorAll(`style[data-plugin="dsh-context-superagent"][data-plugin-css="${tagId}"]`).length
 }
 
 describe('client fallback styles', () => {
@@ -29,12 +29,12 @@ describe('client fallback styles', () => {
     installFallbackStyles(ctx)
     assert.deepEqual(calls, ['modules'])
     assert.equal(document.head.querySelectorAll('style').length, 0)
-    assert.equal(countTags('dsh-context/test-native.css'), 0, 'native DocumentStyles host gets no fallback tags')
+    assert.equal(countTags('dsh-context-superagent/test-native.css'), 0, 'native DocumentStyles host gets no fallback tags')
   })
 
   test('injects plugin-tagged minified sheets when modules service or faces are absent, idempotently', () => {
-    const idA = 'dsh-context/test-fallback-a.css'
-    const idB = 'dsh-context/test-fallback-b.css'
+    const idA = 'dsh-context-superagent/test-fallback-a.css'
+    const idB = 'dsh-context-superagent/test-fallback-b.css'
     registerStyleSheet('test-fallback-a.css', '.fb-a{color:red}')
     registerStyleSheet('test-fallback-b.css', '.fb-b{color:blue}')
 
@@ -62,27 +62,27 @@ describe('client fallback styles', () => {
 
     const foreign = document.createElement('style')
     foreign.setAttribute('data-plugin', 'other-plugin')
-    foreign.setAttribute('data-plugin-css', 'dsh-context/test-shared.css')
+    foreign.setAttribute('data-plugin-css', 'dsh-context-superagent/test-shared.css')
     document.head.appendChild(foreign)
     const untagged = document.createElement('style')
     document.head.appendChild(untagged)
 
-    const tagId = 'dsh-context/test-shared.css'
+    const tagId = 'dsh-context-superagent/test-shared.css'
     registerStyleSheet('test-shared.css', '.shared{color:red}')
     registerStyleSheet('test-shared.css', '.shared{color:green}')
     installFallbackStyles(throwingCtx)
     installFallbackStyles(throwingCtx)
 
-    const ours = [...document.head.querySelectorAll<HTMLStyleElement>('style[data-plugin="dsh-context"][data-plugin-css]')].filter(tag => tag.getAttribute('data-plugin-css') === tagId)
+    const ours = [...document.head.querySelectorAll<HTMLStyleElement>('style[data-plugin="dsh-context-superagent"][data-plugin-css]')].filter(tag => tag.getAttribute('data-plugin-css') === tagId)
     assert.equal(ours.length, 1, 'same-id entries from repeated registrations produce one plugin tag')
     assert.equal(ours[0]?.textContent, '.shared{color:green}')
     assert.equal(foreign.textContent, '', 'another package style tag is untouched')
   })
 
   test('refreshes stale textContent on an existing plugin tag', () => {
-    const tagId = 'dsh-context/test-refresh.css'
+    const tagId = 'dsh-context-superagent/test-refresh.css'
     const stale = document.createElement('style')
-    stale.dataset.plugin = 'dsh-context'
+    stale.dataset.plugin = 'dsh-context-superagent'
     stale.dataset.pluginCss = tagId
     stale.textContent = '.old{opacity:1}'
     document.head.appendChild(stale)

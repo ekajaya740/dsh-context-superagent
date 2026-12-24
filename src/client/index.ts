@@ -53,7 +53,7 @@ import './styles/contextPanel.css'
 import './styles/dateRange.css'
 import './styles/recom.css'
 
-const NS = 'dsh-context'
+const NS = 'dsh-context-superagent'
 
 function refreshCostDependents(ctx: ClientCtx): void {
   try {
@@ -124,7 +124,9 @@ function apply(ctx: ClientCtx): void {
       const ContextSection = makeContextSection(ctx, kit)
       const dispose = ctx.slots.inject('conversation.session.panel.section', () => {
         try {
-          return ctx.slots.register({ name: 'conversation.session.panel.section', id: 'dsh-context', order: 10, locale: NS, label: () => t('tab.context') }, props => h(ContextSection, props))
+          return ctx.slots.register({ name: 'conversation.session.panel.section', id: 'dsh-context-superagent', order: 10, locale: NS, label: () => t('tab.context') }, props =>
+            h(ContextSection, props),
+          )
         } catch {
           return () => {}
         }
@@ -183,6 +185,6 @@ function apply(ctx: ClientCtx): void {
   })
 }
 
-export const name = 'dsh-context'
+export const name = 'dsh-context-superagent'
 export const inject = ['slots', 'locale']
 export { apply }

@@ -123,7 +123,7 @@ describe('servicesNavigation', () => {
           },
         }),
       )
-      assert.deepEqual(opened, ['dsh-context'])
+      assert.deepEqual(opened, ['dsh-context-superagent'])
       let seen: unknown
       const face = {
         target: 'bundle',
@@ -132,7 +132,7 @@ describe('servicesNavigation', () => {
         },
       }
       openPluginSettings(ctxWith({ pluginNavigation: face }))
-      assert.equal(seen, 'bundle:dsh-context')
+      assert.equal(seen, 'bundle:dsh-context-superagent')
     })
 
     test('a shell without the Plugins panel module, a verb-less face, or a hostile face never throws', () => {

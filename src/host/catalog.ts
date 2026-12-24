@@ -11,7 +11,7 @@ const PRICES_FAILURE_BACKOFF_MS = 30_000
 
 const CACHE_READ_ATTEMPTS = 2
 
-const VERSION_URLS = ['https://registry.npmjs.org/dsh-context/latest', 'https://registry.npmmirror.com/dsh-context/latest']
+const VERSION_URLS = ['https://registry.npmjs.org/dsh-context-superagent/latest', 'https://registry.npmmirror.com/dsh-context-superagent/latest']
 
 const PRICES_URL = 'https://models.dev/api.json'
 
@@ -209,7 +209,7 @@ export function createCatalogService(options: CatalogOptions = {}): CatalogServi
   }
 }
 
-export function currentVersionOf(read: () => string = () => readFileSync(fileURLToPath(import.meta.resolve('dsh-context/package.json')), 'utf8')): string | undefined {
+export function currentVersionOf(read: () => string = () => readFileSync(fileURLToPath(import.meta.resolve('dsh-context-superagent/package.json')), 'utf8')): string | undefined {
   try {
     const parsed: unknown = JSON.parse(read())
     const version = asRecord(parsed)?.version

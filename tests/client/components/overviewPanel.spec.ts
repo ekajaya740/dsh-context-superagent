@@ -852,7 +852,7 @@ describe('OverviewPanel', () => {
     assert.equal(head.children[0].className, 'lc-ov-pagetitle')
     assert.equal(head.children[1], chip)
     await click(chip)
-    assert.deepEqual(bundles, ['dsh-context'], 'the chip jumps through the Plugins panel navigator')
+    assert.deepEqual(bundles, ['dsh-context-superagent'], 'the chip jumps through the Plugins panel navigator')
     await m.unmount()
   })
 

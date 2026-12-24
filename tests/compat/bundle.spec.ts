@@ -37,7 +37,7 @@ describe('bundle', () => {
       disposers: (() => void)[]
     } = { dicts: new Map(), slots: [], sources: [], disposers: [] }
 
-    const styleTags = (): HTMLElement[] => [...dom.window.document.head.querySelectorAll<HTMLElement>('style[data-plugin="dsh-context"]')]
+    const styleTags = (): HTMLElement[] => [...dom.window.document.head.querySelectorAll<HTMLElement>('style[data-plugin="dsh-context-superagent"]')]
 
     beforeAll(() => {
       globals.window = dom.window
@@ -119,8 +119,8 @@ describe('bundle', () => {
 
     test('handoff: the bundle registers as dsh-context with the factory closure', () => {
       assert.ok(handoff !== null, 'bundle must register through __ModuleLoader__.load')
-      assert.equal(handoff.id, 'dsh-context', 'handoff id is the package name')
-      assert.equal(state.plugin?.name, 'dsh-context')
+      assert.equal(handoff.id, 'dsh-context-superagent', 'handoff id is the package name')
+      assert.equal(state.plugin?.name, 'dsh-context-superagent')
       assert.deepEqual(state.plugin?.inject, ['slots', 'locale'])
     })
 
@@ -128,7 +128,7 @@ describe('bundle', () => {
       assert.ok(styleTags().length > 1, 'plugin-owned <style data-plugin> tags injected at factory execution')
       const tagIds = styleTags().map(tag => tag.dataset.pluginCss)
       assert.ok(
-        tagIds.every(id => typeof id === 'string' && id.startsWith('dsh-context/')),
+        tagIds.every(id => typeof id === 'string' && id.startsWith('dsh-context-superagent/')),
         'official data-plugin-css tag ids',
       )
       assert.equal(new Set(tagIds).size, tagIds.length, 'one tag per stylesheet, no duplicate tag ids')
@@ -174,7 +174,7 @@ describe('bundle', () => {
       assert.ok(entries.length > 1)
       for (const [path, descriptor] of entries) {
         assert.ok(path.startsWith('src/client/styles/') && path.endsWith('.css'), `package-relative stylesheet path: ${path}`)
-        const ownTag = styleTags().find(el => el.dataset.pluginCss === `dsh-context/${path}`)
+        const ownTag = styleTags().find(el => el.dataset.pluginCss === `dsh-context-superagent/${path}`)
         assert.ok(ownTag !== undefined, `fallback tag for ${path}`)
         assert.equal(descriptor.text({ asset: reference => reference }), ownTag.textContent, `meta CSS matches tag CSS for ${path}`)
       }
@@ -182,7 +182,7 @@ describe('bundle', () => {
     })
 
     test('registrations: bilingual dictionaries, seven slots, the /context trigger source', () => {
-      const dicts = state.dicts.get('dsh-context')
+      const dicts = state.dicts.get('dsh-context-superagent')
       assert.ok(dicts !== undefined && Object.keys(dicts.zh).length > 0 && Object.keys(dicts.en).length > 0, 'bilingual dictionaries registered')
       assert.equal(state.slots.length, 7, 'view tabs + assistant action + Session panel section + input overlay + insight page and sidebar entry slots')
       assert.equal(state.slots[0]?.[0], 'conversation.view')
@@ -194,7 +194,7 @@ describe('bundle', () => {
       assert.equal(state.slots[2]?.[0], 'conversation.chat.assistant-actions')
       assert.equal(state.slots[2]?.[1].id, 'context-jump', 'jump action rides its own slot id')
       assert.equal(state.slots[3]?.[0], 'conversation.session.panel.section')
-      assert.equal(state.slots[3]?.[1].id, 'dsh-context', 'the section uses the plugin id')
+      assert.equal(state.slots[3]?.[1].id, 'dsh-context-superagent', 'the section uses the plugin id')
       assert.equal(state.slots[3]?.[1].order, 10, 'the section sits below Environment')
       assert.equal(state.slots[3]?.[1].label?.(), '上下文', 'section title localized')
       assert.equal(state.slots[4]?.[0], 'conversation.input.overlay')
@@ -202,9 +202,9 @@ describe('bundle', () => {
       const overlayHooks = overlayInject?.('s1') as { hooks: { contextModal: { getSnapshot: unknown } } } | undefined
       assert.equal(typeof overlayHooks?.hooks.contextModal.getSnapshot, 'function', 'overlay hooks carry the modal store')
       assert.equal(state.slots[5]?.[0], 'main', "the insight page rides the layout's keyed main seat")
-      assert.equal(state.slots[5]?.[1].key, 'dsh-context', 'the page panel key is the plugin id')
+      assert.equal(state.slots[5]?.[1].key, 'dsh-context-superagent', 'the page panel key is the plugin id')
       assert.equal(state.slots[6]?.[0], 'sidebar.panellist', 'the insight entry rides the sidebar panel list')
-      assert.equal(state.slots[6]?.[1].id, 'dsh-context', 'the entry id addresses the main panel')
+      assert.equal(state.slots[6]?.[1].id, 'dsh-context-superagent', 'the entry id addresses the main panel')
       assert.equal(state.slots[6]?.[1].label?.(), '上下文洞察', 'the entry label localized')
       assert.equal(state.sources.length, 1, '/context trigger source registered')
       assert.equal(state.sources[0]?.trigger, '/', 'trigger is the slash')
@@ -294,10 +294,10 @@ describe('bundle', () => {
 
     test('legacy 0.2.x host: apply installs data-plugin tags once per sheet and survives removeOwnedStyles-style HMR', () => {
       runHost(undefined, (dom, apply, metaStylesheets) => {
-        const ownTags = (): HTMLStyleElement[] => [...dom.window.document.head.querySelectorAll<HTMLStyleElement>('style[data-plugin="dsh-context"]')]
+        const ownTags = (): HTMLStyleElement[] => [...dom.window.document.head.querySelectorAll<HTMLStyleElement>('style[data-plugin="dsh-context-superagent"]')]
         const initialCount = ownTags().length
         assert.ok(initialCount > 20)
-        assert.ok(ownTags().every(tag => (tag.dataset.pluginCss ?? '').startsWith('dsh-context/')))
+        assert.ok(ownTags().every(tag => (tag.dataset.pluginCss ?? '').startsWith('dsh-context-superagent/')))
         assert.equal(Object.keys(metaStylesheets).length, initialCount, 'legacy build still ships meta ignored by the old loader')
         apply()
         assert.equal(ownTags().length, initialCount, 'repeated apply on a legacy host stays idempotent')
