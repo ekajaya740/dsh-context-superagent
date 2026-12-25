@@ -449,6 +449,8 @@ describe('settings', () => {
         balanceSource: 'account',
         promptPrefix: '',
         promptSuffix: '',
+        superagentProfileUrl: '',
+        superagentProfileToken: '',
         writable: false,
       })
     })
@@ -599,6 +601,8 @@ describe('settings', () => {
           balanceSource: 'api',
           promptPrefix: 'Be terse.',
           promptSuffix: 'Sign as Atlas.',
+          superagentProfileUrl: 'http://127.0.0.1:3082',
+          superagentProfileToken: 'remote-token',
         },
         writable: true,
       })
@@ -620,6 +624,8 @@ describe('settings', () => {
         balanceSource: 'api',
         promptPrefix: 'Be terse.',
         promptSuffix: 'Sign as Atlas.',
+        superagentProfileUrl: 'http://127.0.0.1:3082',
+        superagentProfileToken: 'remote-token',
         writable: true,
       })
       const defaults = createContextSettings()
@@ -686,6 +692,8 @@ describe('settings', () => {
           balanceSource: 'account',
           promptPrefix: '',
           promptSuffix: '',
+          superagentProfileUrl: '',
+          superagentProfileToken: '',
           writable: false,
         })
       }
@@ -865,6 +873,8 @@ describe('settings', () => {
         balanceSource: 'account',
         promptPrefix: '',
         promptSuffix: '',
+        superagentProfileUrl: '',
+        superagentProfileToken: '',
         writable: true,
       })
     })

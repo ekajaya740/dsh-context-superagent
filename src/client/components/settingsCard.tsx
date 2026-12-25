@@ -364,6 +364,29 @@ function PreferenceRows(props: { t: Translate; state: SettingsState; set?: Setti
           }}
         />
       </Group>
+      <Group title={t('settings.group.profile')}>
+        <p className="lc-settings-note">{t('settings.profileHint')}</p>
+        <PromptTextRow
+          label={t('settings.profileUrl')}
+          placeholder={t('settings.profileUrlPlaceholder')}
+          value={state.superagentProfileUrl}
+          disabled={disabled}
+          clearLabel={t('field.clear')}
+          onCommit={text => {
+            set?.('superagentProfileUrl', text.trim())
+          }}
+        />
+        <PromptTextRow
+          label={t('settings.profileToken')}
+          placeholder={t('settings.profileTokenPlaceholder')}
+          value={state.superagentProfileToken}
+          disabled={disabled}
+          clearLabel={t('field.clear')}
+          onCommit={text => {
+            set?.('superagentProfileToken', text.trim())
+          }}
+        />
+      </Group>
     </>
   )
 }

@@ -815,6 +815,8 @@ describe('config', () => {
         balanceSource: 'account',
         promptPrefix: '',
         promptSuffix: '',
+        superagentProfileUrl: '',
+        superagentProfileToken: '',
       })
       assert.deepEqual(resolveBounds(undefined), DEFAULT_BOUNDS)
       assert.deepEqual(resolveBounds({}), DEFAULT_BOUNDS)
@@ -857,6 +859,8 @@ describe('config', () => {
         'balanceSource',
         'promptPrefix',
         'promptSuffix',
+        'superagentProfileUrl',
+        'superagentProfileToken',
       ])
         assert.equal((dict[pref] as z['dict'] extends undefined ? never : { meta?: { volatile?: boolean } }).meta?.volatile, true, pref)
       for (const bound of ['maxRequestSteps', 'maxKeptTurns', 'maxEvents', 'maxNodes', 'maxArchiveNodes', 'maxFileOps'])
@@ -894,6 +898,8 @@ describe('config', () => {
         balanceSource: 'api',
         promptPrefix: 'Be terse.',
         promptSuffix: 'Sign as Atlas.',
+        superagentProfileUrl: 'http://127.0.0.1:3082',
+        superagentProfileToken: 'remote-token',
       }) as unknown as Record<string, unknown>
       assert.deepEqual(
         [
@@ -908,8 +914,10 @@ describe('config', () => {
           'balanceSource',
           'promptPrefix',
           'promptSuffix',
+          'superagentProfileUrl',
+          'superagentProfileToken',
         ].map(key => deref(stored[key])),
-        ['hide', 'tps', 'count', 'hide', 'off', '7d', 'hide', 'hide', 'api', 'Be terse.', 'Sign as Atlas.'],
+        ['hide', 'tps', 'count', 'hide', 'off', '7d', 'hide', 'hide', 'api', 'Be terse.', 'Sign as Atlas.', 'http://127.0.0.1:3082', 'remote-token'],
       )
     })
   })

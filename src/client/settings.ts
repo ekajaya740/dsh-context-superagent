@@ -49,6 +49,8 @@ export interface SettingsState {
   balanceSource: BalanceSource
   promptPrefix: string
   promptSuffix: string
+  superagentProfileUrl: string
+  superagentProfileToken: string
   writable: boolean
 }
 
@@ -87,6 +89,8 @@ type Prefs = {
   balanceSource?: BalanceSource
   promptPrefix?: string
   promptSuffix?: string
+  superagentProfileUrl?: string
+  superagentProfileToken?: string
 }
 
 type GatePrefs = Pick<Prefs, 'placement' | 'insightsEntry' | 'fleetTab' | 'sessionPanelCard'>
@@ -114,6 +118,8 @@ function prefsOf(value: unknown): Prefs {
     ...(v.balanceSource === 'account' || v.balanceSource === 'api' ? { balanceSource: v.balanceSource } : {}),
     ...(typeof v.promptPrefix === 'string' ? { promptPrefix: v.promptPrefix } : {}),
     ...(typeof v.promptSuffix === 'string' ? { promptSuffix: v.promptSuffix } : {}),
+    ...(typeof v.superagentProfileUrl === 'string' ? { superagentProfileUrl: v.superagentProfileUrl } : {}),
+    ...(typeof v.superagentProfileToken === 'string' ? { superagentProfileToken: v.superagentProfileToken } : {}),
   }
 }
 
@@ -135,6 +141,8 @@ export function createContextSettings(): ContextSettings {
     balanceSource: 'account',
     promptPrefix: '',
     promptSuffix: '',
+    superagentProfileUrl: '',
+    superagentProfileToken: '',
     writable: false,
   }
   let scope: SettingsScopeLike | undefined
@@ -170,6 +178,8 @@ export function createContextSettings(): ContextSettings {
       balanceSource: prefs.balanceSource ?? state.balanceSource,
       promptPrefix: prefs.promptPrefix ?? (raw?.promptPrefix === undefined ? state.promptPrefix : ''),
       promptSuffix: prefs.promptSuffix ?? (raw?.promptSuffix === undefined ? state.promptSuffix : ''),
+      superagentProfileUrl: prefs.superagentProfileUrl ?? (raw?.superagentProfileUrl === undefined ? state.superagentProfileUrl : ''),
+      superagentProfileToken: prefs.superagentProfileToken ?? (raw?.superagentProfileToken === undefined ? state.superagentProfileToken : ''),
       writable: snap.writable,
     })
     return { placement: prefs.placement, insightsEntry: prefs.insightsEntry, fleetTab: prefs.fleetTab, sessionPanelCard: prefs.sessionPanelCard }

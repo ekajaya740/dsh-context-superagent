@@ -88,7 +88,7 @@ describe('useSuperagentFleetOverlay', () => {
     const ok = await mount(h(Probe, { enabled: true, box }))
     await until(() => box.current !== null, 'overlay loaded')
     assert.equal(box.current?.routerId, 'main')
-    assert.equal(fetchMock.mock.calls[0]?.[0], '/orchestrator/api/fleet')
+    assert.equal(fetchMock.mock.calls[0]?.[0], '/api/dsh-context-superagent/fleet')
     await ok.unmount()
     fetchMock.mockRejectedValueOnce(new Error('offline'))
     const failed = await mount(h(Probe, { enabled: true, box }))
@@ -98,7 +98,7 @@ describe('useSuperagentFleetOverlay', () => {
 })
 
 describe('Superagent overlay in the Fleet forest', () => {
-  test('attaches workers below the main Session only while viewing it', () => {
+  test('attaches workers and subagents below the main Session only while viewing it', () => {
     const snapshot = {
       byId: {
         main: { displayTitle: 'Main', running: true, updatedAt: 1 },
@@ -129,6 +129,29 @@ describe('Superagent overlay in the Fleet forest', () => {
     assert.deepEqual(
       agentForestOf(snapshot, 'main', undefined, undefined, { routerId: 'other', agents: overlay.agents })?.nodes.map(node => node.id),
       ['main'],
+    )
+  })
+
+  test('attaches a remote subagent under its remote parent and adds missing parents in order', () => {
+    const snapshot = { byId: { main: { displayTitle: 'Main', running: true, updatedAt: 1 } } }
+    const overlay: SuperagentFleetOverlay = {
+      routerId: 'main',
+      agents: new Map([
+        ['main', { id: 'main', role: 'router' }],
+        ['worker-1', { id: 'worker-1', role: 'worker', title: 'Ticket A', parentId: 'main', status: 'running' }],
+        ['child-1', { id: 'child-1', role: 'subagent', title: 'Review', parentId: 'worker-1', status: 'idle' }],
+        ['grandchild', { id: 'grandchild', role: 'subagent', parentId: 'child-1' }],
+      ]),
+    }
+    const forest = agentForestOf(snapshot, 'main', undefined, undefined, overlay)
+    assert.deepEqual(
+      forest?.nodes.map(node => [node.id, node.parentId, node.label, node.depth, node.running]),
+      [
+        ['main', undefined, 'Main', 0, true],
+        ['worker-1', 'main', 'Ticket A', 1, true],
+        ['child-1', 'worker-1', 'Review', 2, false],
+        ['grandchild', 'child-1', 'grandchild', 3, false],
+      ],
     )
   })
 })

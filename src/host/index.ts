@@ -23,12 +23,14 @@ import { watchHeadsChannel } from './headsRoute'
 import { watchHistoryChannel } from './history'
 import { watchOverviewRoute } from './overview'
 import { createOverviewCache } from './overviewCache'
-import { observeOf, type ObserveSession } from './postRoute'
+import { type ObserveSession, observeOf, setPostRouteProxy } from './postRoute'
 import { watchPromptInjection } from './promptInjection'
 import { watchRecomChannel } from './recoms'
+import { proxyRemoteRoute, remoteProfileOf } from './remoteProfile'
 import { watchSkillCatalog } from './skills'
 import { watchSnapshotRoute } from './snapshotRoute'
 import { watchStepIdentity } from './stepIdentity'
+import { watchSuperagentFleetRoute } from './superagentRoute'
 import { watchTimelineRowSweep } from './sweep'
 import { createContextTimelineDefinition } from './timeline'
 import { detectHarnessVersion } from './version'
@@ -43,6 +45,14 @@ export const inject = ['sessionProjections']
 
 export { Config } from './config'
 export function apply(ctx: Context, config: Config): void {
+  ctx.effect(
+    () =>
+      setPostRouteProxy(request => {
+        const remote = remoteProfileOf(config)
+        return remote === null ? Promise.resolve(null) : proxyRemoteRoute(request, remote)
+      }),
+    'dsh-context: remote profile proxy',
+  )
   const coldReads = makeColdReadGate()
   const catalog = createCatalogService()
   const pricing = createCostSource(catalog)
@@ -58,6 +68,7 @@ export function apply(ctx: Context, config: Config): void {
   watchRecomChannel(ctx, { warm: true })
   watchSkillCatalog(ctx)
   watchFleetChannel(ctx, coldReads)
+  watchSuperagentFleetRoute(ctx, config)
   watchAttachmentChannel(ctx, coldReads)
   if (harnessVersion !== undefined && !meetsBaseline(harnessVersion)) {
     ctx.sessionProjections.register(createFallbackTimelineDefinition(harnessVersion) as never)

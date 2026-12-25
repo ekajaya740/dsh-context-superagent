@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { asRecord } from './services'
 
+export const SUPERAGENT_FLEET_ROUTE = '/api/dsh-context-superagent/fleet'
+
 export type SuperagentFleetRole = 'router' | 'worker' | 'subagent'
 
 export interface SuperagentFleetAgent {
@@ -47,7 +49,7 @@ export function useSuperagentFleetOverlay(enabled: boolean): SuperagentFleetOver
     let timer: ReturnType<typeof setTimeout> | undefined
     const load = async (): Promise<void> => {
       try {
-        const response = await fetch('/orchestrator/api/fleet', { headers: { 'x-orchestrator-request': '1' } })
+        const response = await fetch(SUPERAGENT_FLEET_ROUTE, { headers: { accept: 'application/json' } })
         if (!response.ok) throw new Error('fleet unavailable')
         const next = superagentFleetOverlayOf(await response.json())
         if (active) setOverlay(next)

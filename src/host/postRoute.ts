@@ -1,7 +1,21 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { type ConnectionHostFace, registerPostRoute } from './connection'
+import { REMOTE_PROXY_HEADER } from './remoteProfile'
 
 type RouteFetch = (request: Request) => Response | Promise<Response>
+
+type RouteProxy = (request: Request) => Promise<Response | null>
+
+let routeProxy: RouteProxy | undefined
+
+/** Installs a remote-profile proxy for dsh-context POST routes; returns a disposer that restores the previous proxy. */
+export function setPostRouteProxy(proxy: RouteProxy | undefined): () => void {
+  const previous = routeProxy
+  routeProxy = proxy
+  return () => {
+    if (routeProxy === proxy) routeProxy = previous
+  }
+}
 
 interface RouteGate {
   live: boolean
@@ -63,8 +77,16 @@ export function leaseOf(observation: unknown): () => void {
 export function mountPostRoute(mount: PostRouteMount): unknown {
   const { ctx, deps, path, label, gate } = mount
   return ctx.inject(deps, c => {
-    const fetch = mount.handler(c)
-    if (fetch === undefined) return
+    const localFetch = mount.handler(c)
+    if (localFetch === undefined) return
+    const proxy = routeProxy
+    const fetch: RouteFetch =
+      proxy === undefined
+        ? localFetch
+        : request => {
+            if (request.headers.get(REMOTE_PROXY_HEADER) === '1') return localFetch(request)
+            return proxy(request).then(proxied => proxied ?? localFetch(request))
+          }
     const connection = c.get('connection') as ConnectionHostFace | undefined
     if (!registerPostRoute(c, connection, path, fetch, label)) return
     if (gate === undefined) return

@@ -86,6 +86,8 @@ export const Config = z.object({
   balanceSource: volatileField(z.union(['account', 'api']).default('account').loose()),
   promptPrefix: volatileField(z.string().default('').loose()),
   promptSuffix: volatileField(z.string().default('').loose()),
+  superagentProfileUrl: volatileField(z.string().default('').loose()),
+  superagentProfileToken: volatileField(z.string().default('').loose()),
 })
 
 export function resolveBounds(config: Config | undefined): FoldBounds {

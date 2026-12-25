@@ -4,7 +4,7 @@
 
 > **Superagent 分支。** `dsh-context-superagent` 是 [dsh-context](https://github.com/bowenliang123/dsh-context) 的开源分支（Apache-2.0，上游提交 `d6a29c8`，版本 `0.99.1`）。原项目与贡献者在 `LICENSE`、`NOTICE` 和本 README 中保留署名。本分支注册为 `dsh-context-superagent`，保留上游 `/api/dsh-context/*` 路由以兼容 Superagent 客户端，并让 Fleet 视图对齐 Superagent Session。
 >
-> 当同一 DSH Host 上运行 Superagent 时，Fleet 视图读取 `GET /orchestrator/api/fleet`，把 Superagent 的 `worker-*` Session 挂到主 Session 下并显示工单标题。没有 Superagent 时行为与上游 `dsh-context` 相同。
+> 当 Superagent 运行在某个 DSH 配置中时，本分支通过 `GET /api/dsh-context-superagent/fleet`（桥接到 `/orchestrator/api/fleet`）读取实时 Fleet，并把 Superagent 的 worker 与 subagent 挂到主 Session 下。默认读取当前配置；如需从当前配置检查另一个配置，在 **插件设置** 中填写该配置的 DSH Web 基础 URL 与 `dsh web` 令牌（**Superagent 配置 URL**、**Superagent 配置令牌**），插件宿主会把 `/api/dsh-context/*` 与 Fleet 请求代理到该配置。没有 Superagent 时行为与上游 `dsh-context` 相同。
 >
 > 在 Superagent profile 中安装（替换上游 `dsh-context`）：
 >
@@ -12,6 +12,8 @@
 > dsh plugin --profile superagent remove dsh-context
 > dsh plugin --profile superagent add link:/absolute/path/to/dsh-context-superagent
 > ```
+>
+> 如需从另一个 DSH 配置检查 Superagent 配置，也在进行检查的配置中安装本分支，并填写 **Superagent 配置 URL** 与 **Superagent 配置令牌**。Superagent 配置只需要 Superagent 与 `/api/dsh-context/*` 路由（上游 `dsh-context` 或本分支均可）。
 
 [简体中文](https://github.com/bowenliang123/dsh-context/blob/main/README.md) · [English](https://github.com/bowenliang123/dsh-context/blob/main/README_en.md) · [日本語](https://github.com/bowenliang123/dsh-context/blob/main/README_ja.md) · [Español](https://github.com/bowenliang123/dsh-context/blob/main/README_es.md) · [Français](https://github.com/bowenliang123/dsh-context/blob/main/README_fr.md) · [Deutsch](https://github.com/bowenliang123/dsh-context/blob/main/README_de.md) · [Русский](https://github.com/bowenliang123/dsh-context/blob/main/README_ru.md) · [Português](https://github.com/bowenliang123/dsh-context/blob/main/README_pt.md)
 

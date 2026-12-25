@@ -229,6 +229,8 @@ export interface PluginSettings {
   balanceSource: BalanceSource
   promptPrefix: string
   promptSuffix: string
+  superagentProfileUrl: string
+  superagentProfileToken: string
 }
 
 export type SettingsField = keyof PluginSettings

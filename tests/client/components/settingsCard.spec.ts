@@ -56,6 +56,8 @@ describe('settingsCard', () => {
       balanceSource: 'account',
       promptPrefix: '',
       promptSuffix: '',
+      superagentProfileUrl: '',
+      superagentProfileToken: '',
       writable: true,
       ...partial,
     }
@@ -97,14 +99,14 @@ describe('settingsCard', () => {
       await m.unmount()
     })
 
-    test('renders the thirteen selects and the two prompt text rows across three titled groups — no card chrome', async () => {
+    test('renders the thirteen selects and the four text rows across four titled groups — no card chrome', async () => {
       const m = await mount(h(PluginConfigCard, { useContextSettings: hookFor(stateOf({ status: 'loading', writable: false })) }))
       assertElementExists(m.container, '.lc-settings-prefs')
       const groups = queryAll(m.container, '.lc-settings-group')
-      assert.equal(groups.length, 3)
+      assert.equal(groups.length, 4)
       assert.deepEqual(
         groups.map(g => g.getAttribute('aria-label')),
-        [DICT_EN['settings.group.entry'], DICT_EN['settings.group.view'], DICT_EN['settings.group.prompt']],
+        [DICT_EN['settings.group.entry'], DICT_EN['settings.group.view'], DICT_EN['settings.group.prompt'], DICT_EN['settings.group.profile']],
       )
       const selects = queryAll<HTMLButtonElement>(m.container, '.lc-settings-select')
       assert.equal(selects.length, 13)
@@ -113,12 +115,15 @@ describe('settingsCard', () => {
         'loading is not ready: the rows are disabled',
       )
       const textareas = queryAll<HTMLTextAreaElement>(m.container, '.lc-settings-textarea')
-      assert.equal(textareas.length, 2)
+      assert.equal(textareas.length, 4)
       assert.ok(
         textareas.every(t => t.disabled),
         'loading is not ready: the text rows are disabled',
       )
       assert.ok(text(groups[2]).includes(DICT_EN['settings.promptHint']), 'the prompt hint lives inside the prompt group')
+      assert.ok(text(groups[3]).includes(DICT_EN['settings.profileHint']), 'the profile hint lives inside the profile group')
+      assert.equal(textareas[2].placeholder, DICT_EN['settings.profileUrlPlaceholder'])
+      assert.equal(textareas[3].placeholder, DICT_EN['settings.profileTokenPlaceholder'])
       assertElementMissing(m.container, '[role="status"]', 'no read-only notice while loading')
       await m.unmount()
     })
@@ -422,6 +427,30 @@ describe('settingsCard', () => {
         ],
         'the unmount commits a pending draft',
       )
+    })
+
+    test('profile text rows commit the trimmed URL and token on blur', async () => {
+      const calls: [string, string][] = []
+      const m = await mount(
+        h(PluginConfigCard, {
+          useContextSettings: hookFor(stateOf()),
+          set: (field, value) => {
+            calls.push([field, value])
+          },
+        }),
+      )
+      const rows = queryAll<HTMLTextAreaElement>(m.container, '.lc-settings-textarea')
+      await focus(rows[2])
+      await typeText(rows[2], '  http://127.0.0.1:3082  ')
+      await blur(rows[2])
+      await focus(rows[3])
+      await typeText(rows[3], '  remote-token  ')
+      await blur(rows[3])
+      assert.deepEqual(calls, [
+        ['superagentProfileUrl', 'http://127.0.0.1:3082'],
+        ['superagentProfileToken', 'remote-token'],
+      ])
+      await m.unmount()
     })
 
     test('prompt text rows: a committed draft is not re-committed; an idle row follows the served value; a focused row is never clobbered', async () => {

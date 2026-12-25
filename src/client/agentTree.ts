@@ -256,15 +256,20 @@ export function subagentListOf(snapshot: unknown, currentId: string | undefined)
 function superagentOverlayOf(rows: Map<string, AgentRow>, currentId: string | undefined, overlay?: SuperagentFleetOverlay | null): void {
   if (overlay === undefined || overlay === null || currentId !== overlay.routerId) return
   for (const agent of overlay.agents.values()) {
-    if (agent.role !== 'worker') continue
+    if (agent.role === 'router' || agent.id === overlay.routerId) continue
     const existing = rows.get(agent.id)
-    const label = agent.title ?? agent.ticketId ?? agent.id
+    const preferredParent = agent.parentId ?? existing?.parentId
+    const parentKnown = preferredParent !== undefined && preferredParent !== agent.id && (rows.has(preferredParent) || overlay.agents.has(preferredParent))
+    const parentId = parentKnown ? preferredParent : overlay.routerId
+    const label = agent.title ?? existing?.title ?? existing?.displayTitle ?? agent.ticketId ?? agent.id
+    const running = agent.status === undefined ? (existing?.running ?? false) : agent.status === 'running'
     rows.set(agent.id, {
-      ...(existing ?? { running: agent.status === 'running', blank: false, updatedAt: 0 }),
-      parentId: overlay.routerId,
+      ...(existing ?? { blank: false, updatedAt: 0 }),
+      parentId,
       origin: 'subagent',
+      running,
       title: label,
-      displayTitle: label,
+      displayTitle: existing?.displayTitle ?? label,
       projections: { ...existing?.projections, subagent: { mode: 'continuable', label } },
     })
   }

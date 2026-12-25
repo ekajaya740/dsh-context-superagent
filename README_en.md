@@ -4,7 +4,7 @@
 
 > **Superagent fork.** `dsh-context-superagent` is an open-source fork of [dsh-context](https://github.com/bowenliang123/dsh-context) (Apache-2.0, upstream commit `d6a29c8`, version `0.99.1`). The original project and its contributors remain credited in `LICENSE`, `NOTICE`, and this README. This fork registers as `dsh-context-superagent`, keeps the upstream `/api/dsh-context/*` routes for compatibility with Superagent's client, and aligns the Fleet view with Superagent Sessions.
 >
-> When Superagent is running on the same DSH host, the Fleet view reads `GET /orchestrator/api/fleet` and attaches Superagent `worker-*` Sessions below the main Session with their Ticket titles. Without Superagent, the fork behaves like upstream `dsh-context`.
+> When Superagent runs on a DSH profile, this fork reads the live Superagent Fleet through `GET /api/dsh-context-superagent/fleet` (bridged to `/orchestrator/api/fleet`) and attaches Superagent workers and subagents below the main Session. By default it uses the current profile. To inspect another profile from this one, set **Superagent profile URL** and **Superagent profile token** in **Plugin Settings** to that profile's DSH Web base URL and its `dsh web` token; the plugin host then proxies `/api/dsh-context/*` and the Superagent fleet request to that profile. Without Superagent, the fork behaves like upstream `dsh-context`.
 >
 > Install beside a Superagent profile (replacing upstream `dsh-context`):
 >
@@ -12,6 +12,8 @@
 > dsh plugin --profile superagent remove dsh-context
 > dsh plugin --profile superagent add link:/absolute/path/to/dsh-context-superagent
 > ```
+>
+> To inspect a Superagent profile from a different DSH profile, install this fork in the inspecting profile too and set its **Superagent profile URL** and **Superagent profile token**. The Superagent profile only needs Superagent and the `/api/dsh-context/*` routes (upstream `dsh-context` or this fork).
 
 [简体中文](https://github.com/bowenliang123/dsh-context/blob/main/README.md) · [English](https://github.com/bowenliang123/dsh-context/blob/main/README_en.md) · [日本語](https://github.com/bowenliang123/dsh-context/blob/main/README_ja.md) · [Español](https://github.com/bowenliang123/dsh-context/blob/main/README_es.md) · [Français](https://github.com/bowenliang123/dsh-context/blob/main/README_fr.md) · [Deutsch](https://github.com/bowenliang123/dsh-context/blob/main/README_de.md) · [Русский](https://github.com/bowenliang123/dsh-context/blob/main/README_ru.md) · [Português](https://github.com/bowenliang123/dsh-context/blob/main/README_pt.md)
 
