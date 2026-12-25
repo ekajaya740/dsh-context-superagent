@@ -250,6 +250,20 @@ describe('Superagent fleet bridge', () => {
     assert.deepEqual(await response?.json(), { ok: true, value: 'remote' })
   })
 
+  test('fetchFleet prefers the incoming Host header over a synthetic route request origin', async () => {
+    const calls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        calls.push(urlOf(input))
+        return Response.json({ agents: [], counts: { agents: 0, running: 0 } })
+      }),
+    )
+    const response = await fetchFleet(null, new Request('http://localhost/api/dsh-context-superagent/fleet', { headers: { host: '127.0.0.1:3082', cookie: 'dsh-auth=local' } }))
+    assert.equal(response.status, 200)
+    assert.equal(calls[0], 'http://127.0.0.1:3082/orchestrator/api/fleet')
+  })
+
   test('fetchFleet returns a 502 on network failure and falls back to the Host header for relative requests', async () => {
     vi.stubGlobal(
       'fetch',

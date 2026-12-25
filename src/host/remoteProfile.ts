@@ -184,10 +184,13 @@ export async function fetchFleet(remote: RemoteProfile | null, request: Request)
 }
 
 function localOriginOf(request: Request): string | null {
+  // The host route can see a synthetic request URL (for example localhost without the web port), while the Host
+  // header carries the authority that actually reached this DSH web server and matches its auth cookie.
+  const host = request.headers.get('host')
+  if (host !== null && host !== '') return `http://${host}`
   try {
     const parsed = new URL(request.url)
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.origin
   } catch {}
-  const host = request.headers.get('host')
-  return host === null || host === '' ? null : `http://${host}`
+  return null
 }
