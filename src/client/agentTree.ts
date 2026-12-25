@@ -263,6 +263,8 @@ function superagentOverlayOf(rows: Map<string, AgentRow>, currentId: string | un
     const parentId = parentKnown ? preferredParent : overlay.routerId
     const label = agent.title ?? existing?.title ?? existing?.displayTitle ?? agent.ticketId ?? agent.id
     const running = agent.status === undefined ? (existing?.running ?? false) : agent.status === 'running'
+    const previous = asRecord(existing?.projections?.subagent)
+    const mode = previous?.mode === 'one-shot' || previous?.mode === 'continuable' ? previous.mode : 'continuable'
     rows.set(agent.id, {
       ...(existing ?? { blank: false, updatedAt: 0 }),
       parentId,
@@ -270,7 +272,7 @@ function superagentOverlayOf(rows: Map<string, AgentRow>, currentId: string | un
       running,
       title: label,
       displayTitle: existing?.displayTitle ?? label,
-      projections: { ...existing?.projections, subagent: { mode: 'continuable', label } },
+      projections: { ...existing?.projections, subagent: { ...previous, mode, label } },
     })
   }
 }

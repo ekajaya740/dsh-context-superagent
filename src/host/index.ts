@@ -26,7 +26,7 @@ import { createOverviewCache } from './overviewCache'
 import { type ObserveSession, observeOf, setPostRouteProxy } from './postRoute'
 import { watchPromptInjection } from './promptInjection'
 import { watchRecomChannel } from './recoms'
-import { proxyRemoteRoute, remoteProfileOf } from './remoteProfile'
+import { routeProxyOf } from './remoteProfile'
 import { watchSkillCatalog } from './skills'
 import { watchSnapshotRoute } from './snapshotRoute'
 import { watchStepIdentity } from './stepIdentity'
@@ -45,14 +45,7 @@ export const inject = ['sessionProjections']
 
 export { Config } from './config'
 export function apply(ctx: Context, config: Config): void {
-  ctx.effect(
-    () =>
-      setPostRouteProxy(request => {
-        const remote = remoteProfileOf(config)
-        return remote === null ? Promise.resolve(null) : proxyRemoteRoute(request, remote)
-      }),
-    'dsh-context: remote profile proxy',
-  )
+  ctx.effect(() => setPostRouteProxy(routeProxyOf(config)), 'dsh-context: remote profile proxy')
   const coldReads = makeColdReadGate()
   const catalog = createCatalogService()
   const pricing = createCostSource(catalog)

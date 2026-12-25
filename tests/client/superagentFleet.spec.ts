@@ -126,10 +126,31 @@ describe('Superagent overlay in the Fleet forest', () => {
       ],
     )
     assert.equal(agentForestOf(snapshot, 'worker-1', undefined, undefined, overlay)?.nodes[0]?.id, 'worker-1')
+    assert.equal(forest?.nodes.find(node => node.id === 'kid')?.identity?.mode, 'continuable')
     assert.deepEqual(
       agentForestOf(snapshot, 'main', undefined, undefined, { routerId: 'other', agents: overlay.agents })?.nodes.map(node => node.id),
       ['main'],
     )
+  })
+
+  test('preserves an existing subagent mode while adding the remote label', () => {
+    const snapshot = {
+      byId: {
+        main: { displayTitle: 'Main', running: true, updatedAt: 1 },
+        child: { parentId: 'main', origin: 'subagent', running: false, updatedAt: 2, projectionValues: { subagent: { mode: 'one-shot', label: 'Local' } } },
+      },
+    }
+    const overlay: SuperagentFleetOverlay = {
+      routerId: 'main',
+      agents: new Map([
+        ['main', { id: 'main', role: 'router' }],
+        ['child', { id: 'child', role: 'subagent', title: 'Remote', parentId: 'main' }],
+      ]),
+    }
+    const forest = agentForestOf(snapshot, 'main', undefined, undefined, overlay)
+    const child = forest?.nodes.find(node => node.id === 'child')
+    assert.equal(child?.identity?.mode, 'one-shot')
+    assert.equal(child?.identity?.label, 'Remote')
   })
 
   test('attaches a remote subagent under its remote parent and adds missing parents in order', () => {

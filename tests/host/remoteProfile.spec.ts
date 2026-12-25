@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { Context } from '@deepseek-ai/cordis'
 import { afterEach, describe, test, vi } from 'vitest'
 import { mountPostRoute, setPostRouteProxy } from '../../src/host/postRoute'
-import { REMOTE_PROXY_HEADER, clearRemoteProfileCache, fetchFleet, fetchRemoteProfile, proxyRemoteRoute, remoteProfileOf, type RemoteProfile } from '../../src/host/remoteProfile'
+import { REMOTE_PROXY_HEADER, clearRemoteProfileCache, fetchFleet, fetchRemoteProfile, proxyRemoteRoute, remoteProfileOf, routeProxyOf, type RemoteProfile } from '../../src/host/remoteProfile'
 import { SUPERAGENT_FLEET_ROUTE, watchSuperagentFleetRoute } from '../../src/host/superagentRoute'
 import { until } from './helpers/backfill'
 
@@ -228,6 +228,28 @@ describe('Superagent fleet bridge', () => {
     assert.equal(headers.get(REMOTE_PROXY_HEADER), '1')
   })
 
+  test('routeProxyOf follows the live config and returns null when no remote profile is configured', async () => {
+    let url = ''
+    const config = { superagentProfileUrl: { get: () => url } }
+    const proxy = routeProxyOf(config)
+    assert.equal(proxy.active(), false)
+    assert.equal(await proxy.handle(new Request('http://local.test/api/dsh-context/version', { method: 'POST', body: '{}' })), null)
+
+    url = 'http://remote.test:3999'
+    assert.equal(proxy.active(), true)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        const target = urlOf(input)
+        if (target === 'http://remote.test:3999/?token=') return loginResponse()
+        return Response.json({ ok: true, value: 'remote' })
+      }),
+    )
+    const response = await proxy.handle(new Request('http://local.test/api/dsh-context/version', { method: 'POST', body: '{}' }))
+    assert.equal(response?.status, 200)
+    assert.deepEqual(await response?.json(), { ok: true, value: 'remote' })
+  })
+
   test('fetchFleet returns a 502 on network failure and falls back to the Host header for relative requests', async () => {
     vi.stubGlobal(
       'fetch',
@@ -289,9 +311,12 @@ describe('Superagent fleet bridge', () => {
         },
       },
     })
-    setPostRouteProxy(async request => {
-      if (request.headers.get(REMOTE_PROXY_HEADER) === '1') return null
-      return Response.json({ proxied: true })
+    setPostRouteProxy({
+      active: () => true,
+      handle: async request => {
+        if (request.headers.get(REMOTE_PROXY_HEADER) === '1') return null
+        return Response.json({ proxied: true })
+      },
     })
     mountPostRoute({ ctx, deps: ['connection'], path: '/api/dsh-context/proxy-test', label: 'proxy test', handler: () => () => Response.json({ local: true }) })
     const route = await until(() => routes.get('/api/dsh-context/proxy-test'), 'the proxy test route mounted')

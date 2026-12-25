@@ -1,4 +1,6 @@
 /** Host-side connection to a DSH Web profile that hosts Superagent. */
+import type { RouteProxy } from './postRoute'
+
 export interface RemoteProfile {
   /** Base URL of the remote DSH Web server, without a trailing slash. */
   url: string
@@ -84,6 +86,17 @@ async function cookieFor(remote: RemoteProfile, refresh: boolean): Promise<strin
 
 export function clearRemoteProfileCache(): void {
   cookieCache.clear()
+}
+
+/** Builds the POST route proxy descriptor that follows the live remote profile config. */
+export function routeProxyOf(config: unknown): RouteProxy {
+  return {
+    active: () => remoteProfileOf(config) !== null,
+    handle: request => {
+      const remote = remoteProfileOf(config)
+      return remote === null ? Promise.resolve(null) : proxyRemoteRoute(request, remote)
+    },
+  }
 }
 
 /** Fetches a path from the remote DSH profile, exchanging its web token for a cookie once. */

@@ -4,7 +4,11 @@ import { REMOTE_PROXY_HEADER } from './remoteProfile'
 
 type RouteFetch = (request: Request) => Response | Promise<Response>
 
-type RouteProxy = (request: Request) => Promise<Response | null>
+export interface RouteProxy {
+  /** Whether a remote profile is configured; false keeps the local route path synchronous and unchanged. */
+  active(): boolean
+  handle(request: Request): Promise<Response | null>
+}
 
 let routeProxy: RouteProxy | undefined
 
@@ -84,8 +88,8 @@ export function mountPostRoute(mount: PostRouteMount): unknown {
       proxy === undefined
         ? localFetch
         : request => {
-            if (request.headers.get(REMOTE_PROXY_HEADER) === '1') return localFetch(request)
-            return proxy(request).then(proxied => proxied ?? localFetch(request))
+            if (request.headers.get(REMOTE_PROXY_HEADER) === '1' || !proxy.active()) return localFetch(request)
+            return proxy.handle(request).then(proxied => proxied ?? localFetch(request))
           }
     const connection = c.get('connection') as ConnectionHostFace | undefined
     if (!registerPostRoute(c, connection, path, fetch, label)) return
