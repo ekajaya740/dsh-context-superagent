@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { asRecord } from './services'
+import {useEffect, useState} from 'react'
+import {asRecord} from './services'
 
 export const SUPERAGENT_FLEET_ROUTE = '/api/dsh-context-superagent/fleet'
 
@@ -27,7 +27,7 @@ export function superagentFleetOverlayOf(value: unknown): SuperagentFleetOverlay
     const rec = asRecord(entry)
     if (rec === null || typeof rec.id !== 'string' || rec.id === '') continue
     const role = rec.role === 'router' || rec.role === 'worker' || rec.role === 'subagent' ? rec.role : 'subagent'
-    const agent: SuperagentFleetAgent = { id: rec.id, role }
+    const agent: SuperagentFleetAgent = {id: rec.id, role}
     if (typeof rec.title === 'string' && rec.title !== '') agent.title = rec.title
     if (typeof rec.parentId === 'string' && rec.parentId !== '') agent.parentId = rec.parentId
     if (typeof rec.ticketId === 'string' && rec.ticketId !== '') agent.ticketId = rec.ticketId
@@ -35,7 +35,7 @@ export function superagentFleetOverlayOf(value: unknown): SuperagentFleetOverlay
     agents.set(rec.id, agent)
   }
   const router = [...agents.values()].find(agent => agent.role === 'router')
-  return router === undefined ? null : { routerId: router.id, agents }
+  return router === undefined ? null : {routerId: router.id, agents}
 }
 
 export function useSuperagentFleetOverlay(enabled: boolean): SuperagentFleetOverlay | null {
@@ -49,7 +49,7 @@ export function useSuperagentFleetOverlay(enabled: boolean): SuperagentFleetOver
     let timer: ReturnType<typeof setTimeout> | undefined
     const load = async (): Promise<void> => {
       try {
-        const response = await fetch(SUPERAGENT_FLEET_ROUTE, { headers: { accept: 'application/json' } })
+        const response = await fetch(SUPERAGENT_FLEET_ROUTE, {headers: {accept: 'application/json'}})
         if (!response.ok) throw new Error('fleet unavailable')
         const next = superagentFleetOverlayOf(await response.json())
         if (active) setOverlay(next)

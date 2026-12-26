@@ -1,7 +1,7 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type { Config } from './config'
-import type { ConnectionHostFace } from './connection'
-import { REMOTE_PROXY_HEADER, fetchFleet, remoteProfileOf } from './remoteProfile'
+import type {Context} from '@deepseek-ai/cordis'
+import type {Config} from './config'
+import type {ConnectionHostFace} from './connection'
+import {REMOTE_PROXY_HEADER, fetchFleet, remoteProfileOf} from './remoteProfile'
 
 export const SUPERAGENT_FLEET_ROUTE = '/api/dsh-context-superagent/fleet'
 
@@ -16,6 +16,6 @@ export function watchSuperagentFleetRoute(ctx: Context, config: Config): void {
       const remote = request.headers.get(REMOTE_PROXY_HEADER) === '1' ? null : remoteProfileOf(config)
       return fetchFleet(remote, request)
     }
-    c.effect(() => register({ path: SUPERAGENT_FLEET_ROUTE, methods: ['GET'], requestBody: 'buffered', fetch }), 'dsh-context: superagent fleet route')
+    c.effect(() => register({path: SUPERAGENT_FLEET_ROUTE, methods: ['GET'], requestBody: 'buffered', fetch}), 'dsh-context: superagent fleet route')
   })
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { beforeAll, describe, test } from 'vitest'
-import { BASELINES } from '../baselines'
+import {beforeAll, describe, test} from 'vitest'
+import {BASELINES} from '../baselines'
 import * as staging from './staging'
 
 const reasons = staging.skipReasons()
@@ -33,7 +33,7 @@ describe.skipIf(staging.artifactsMissing())('compat matrix — bundle requires v
 describe.skipIf(reasons.length > 0)('compat matrix — real dsh sources per baseline', () => {
   beforeAll(() => {
     staging.primeBaselines(BASELINES)
-  }, 60_000)
+  }, 180_000)
 
   describe.each(BASELINES)('$id (tag $tag, cordis $cordis)', baseline => {
     let report: staging.DriverReport
@@ -65,7 +65,7 @@ describe.skipIf(reasons.length > 0)('compat matrix — real dsh sources per base
 
     test('admission: the tag gate admits this manifest and refuses the dropped 0.1.7 line', async () => {
       const admission = await staging.evaluateAdmission(baseline)
-      assert.deepEqual(admission.baseline, { admitted: true, requirements: null }, 'a supported release needs no exemption')
+      assert.deepEqual(admission.baseline, {admitted: true, requirements: null}, 'a supported release needs no exemption')
       assert.equal(admission.dropped.admitted, false, 'the dropped 0.1.7 line is refused')
       assert.ok(Object.keys(admission.dropped.requirements ?? {}).length > 0, 'the refusal names its unmet requirement')
     })
@@ -165,12 +165,15 @@ describe.skipIf(reasons.length > 0)('compat matrix — real dsh sources per base
     })
 
     test('client: the gateway history face of this generation', async () => {
-      const [remote, envelope] = await Promise.all([
-        staging.dshHasString(baseline.tag, "'remote.session'", 'packages/api/*/src/**'),
+      const methodName = baseline.id === 'v0.2.0-rc.2' || baseline.id === 'v0.2.1-rc.2' ? 'page' : 'events'
+      const [remote, envelope, method] = await Promise.all([
+        staging.dshHasString(baseline.tag, baseline.client.historyRemoteNeedle, 'packages/api/*/src/**'),
         staging.dshHasString(baseline.tag, 'records: frame.records', 'packages/api/session-controller/src/client/transport.ts'),
+        staging.dshHasString(baseline.tag, `${methodName}(request: SessionPageRequest`, 'packages/api/session-controller/src/index.ts'),
       ])
       assert.equal(remote, true)
       assert.equal(envelope, true, 'the history page envelope key')
+      assert.equal(method, true, 'the history method verb declared by this baseline')
     })
 
     test('detail channel: the Connection RPC faces and the registry state read faces exist', async () => {
@@ -261,8 +264,8 @@ describe.skipIf(reasons.length > 0)('compat matrix — real dsh sources per base
     })
 
     test("client: the command panel's coloring seam", async () => {
-      const hits = await Promise.all(baseline.client.codeHighlight.map(({ file, needle }) => staging.dshHasString(baseline.tag, needle, file)))
-      for (const [index, { needle, what }] of baseline.client.codeHighlight.entries()) assert.equal(hits[index], true, `${what} (${needle})`)
+      const hits = await Promise.all(baseline.client.codeHighlight.map(({file, needle}) => staging.dshHasString(baseline.tag, needle, file)))
+      for (const [index, {needle, what}] of baseline.client.codeHighlight.entries()) assert.equal(hits[index], true, `${what} (${needle})`)
     })
 
     test('client: the icon seams resolve on this generation (primitives.ts)', async () => {

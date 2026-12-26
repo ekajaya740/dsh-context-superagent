@@ -1,5 +1,5 @@
 /** Host-side connection to a DSH Web profile that hosts Superagent. */
-import type { RouteProxy } from './postRoute'
+import type {RouteProxy} from './postRoute'
 
 export interface RemoteProfile {
   /** Base URL of the remote DSH Web server, without a trailing slash. */
@@ -45,7 +45,7 @@ export function remoteProfileOf(config: unknown): RemoteProfile | null {
   } catch {
     // Keep the raw value so fetchRemote reports a useful connection error.
   }
-  return { url: url.replace(/\/+$/, ''), token }
+  return {url: url.replace(/\/+$/, ''), token}
 }
 
 export function baseUrlOf(remote: RemoteProfile): string {
@@ -55,7 +55,7 @@ export function baseUrlOf(remote: RemoteProfile): string {
 }
 
 function setCookiesOf(headers: Headers): string[] {
-  const extra = headers as Headers & { getSetCookie?: () => string[] }
+  const extra = headers as Headers & {getSetCookie?: () => string[]}
   if (typeof extra.getSetCookie === 'function') return extra.getSetCookie()
   const raw = headers.get('set-cookie')
   return raw === null || raw === '' ? [] : [raw]
@@ -65,7 +65,7 @@ const cookieCache = new Map<string, Promise<string | null>>()
 
 async function loginCookie(remote: RemoteProfile): Promise<string | null> {
   const base = baseUrlOf(remote)
-  const response = await fetch(`${base}/?token=${encodeURIComponent(remote.token)}`, { method: 'GET', redirect: 'manual' })
+  const response = await fetch(`${base}/?token=${encodeURIComponent(remote.token)}`, {method: 'GET', redirect: 'manual'})
   const pairs = setCookiesOf(response.headers)
     .map(value => value.split(';', 1)[0]?.trim() ?? '')
     .filter(value => value !== '')
@@ -110,7 +110,7 @@ export async function fetchRemoteProfile(remote: RemoteProfile, path: string, in
     headers.set('referer', `${base}/`)
     const cookie = await cookieFor(remote, attempt > 0)
     if (cookie !== null) headers.set('cookie', cookie)
-    response = await fetch(`${base}${path}`, { ...init, headers, redirect: 'manual' })
+    response = await fetch(`${base}${path}`, {...init, headers, redirect: 'manual'})
     if ((response.status === 401 || response.status === 403) && remote.token !== '' && attempt === 0) continue
     break
   }
@@ -124,13 +124,13 @@ export function relayRemoteResponse(upstream: Response): Response {
   const contentType = upstream.headers.get('content-type')
   if (contentType !== null) headers.set('content-type', contentType)
   headers.set('cache-control', 'no-store')
-  return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers })
+  return new Response(upstream.body, {status: upstream.status, statusText: upstream.statusText, headers})
 }
 
 function remoteFailure(): Response {
   return Response.json(
-    { ok: false, error: { code: 'dsh-context/remote-profile', message: 'remote Superagent profile is unreachable or rejected the configured token' } },
-    { status: 502, headers: { 'cache-control': 'no-store' } },
+    {ok: false, error: {code: 'dsh-context/remote-profile', message: 'remote Superagent profile is unreachable or rejected the configured token'}},
+    {status: 502, headers: {'cache-control': 'no-store'}},
   )
 }
 
@@ -150,7 +150,7 @@ export async function proxyRemoteRoute(request: Request, remote: RemoteProfile):
     if (contentType !== null) headers.set('content-type', contentType)
     headers.set('accept', request.headers.get('accept') ?? 'application/json')
     headers.set(REMOTE_PROXY_HEADER, '1')
-    const init: RequestInit = { method: request.method, headers }
+    const init: RequestInit = {method: request.method, headers}
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       const body = await request.arrayBuffer()
       if (body.byteLength > 0) init.body = body
@@ -167,16 +167,16 @@ const FLEET_TIMEOUT_MS = 10_000
 export async function fetchFleet(remote: RemoteProfile | null, request: Request): Promise<Response> {
   try {
     if (remote !== null) {
-      const headers = new Headers({ 'x-orchestrator-request': '1', accept: 'application/json', [REMOTE_PROXY_HEADER]: '1' })
-      const upstream = await fetchRemoteProfile(remote, '/orchestrator/api/fleet', { method: 'GET', headers, signal: AbortSignal.timeout(FLEET_TIMEOUT_MS) })
+      const headers = new Headers({'x-orchestrator-request': '1', accept: 'application/json', [REMOTE_PROXY_HEADER]: '1'})
+      const upstream = await fetchRemoteProfile(remote, '/orchestrator/api/fleet', {method: 'GET', headers, signal: AbortSignal.timeout(FLEET_TIMEOUT_MS)})
       return relayRemoteResponse(upstream)
     }
     const origin = localOriginOf(request)
     if (origin === null) return remoteFailure()
-    const headers = new Headers({ 'x-orchestrator-request': '1', accept: 'application/json' })
+    const headers = new Headers({'x-orchestrator-request': '1', accept: 'application/json'})
     const cookie = request.headers.get('cookie')
     if (cookie !== null) headers.set('cookie', cookie)
-    const upstream = await fetch(`${origin}/orchestrator/api/fleet`, { method: 'GET', headers, signal: AbortSignal.timeout(FLEET_TIMEOUT_MS) })
+    const upstream = await fetch(`${origin}/orchestrator/api/fleet`, {method: 'GET', headers, signal: AbortSignal.timeout(FLEET_TIMEOUT_MS)})
     return relayRemoteResponse(upstream)
   } catch {
     return remoteFailure()

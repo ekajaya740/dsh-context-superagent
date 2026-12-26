@@ -1,12 +1,15 @@
-import { spawn } from 'node:child_process'
-import { ancestorPids, findPids, supervise, terminatePids } from './proc.mjs'
-import { cleanStateOnSignal, removeState, stateHeader, writeState } from './tmpState.mjs'
+import {spawn} from 'node:child_process'
+import {homedir} from 'node:os'
+import path from 'node:path'
+import {ancestorPids, findPids, supervise, terminatePids} from './proc.mjs'
+import {cleanStateOnSignal, removeState, stateHeader, writeState} from './tmpState.mjs'
 
 const stateName = 'dsh-web-url.txt'
 const urlPattern = /^dsh web: (https?:\/\/\S+)/u
 const maxPendingLength = 65_536
 
-const pattern = process.platform === 'win32' ? 'dsh web|@deepseek-ai[\\\\/]dsh[\\\\/].* web' : 'dsh web'
+const dev = process.argv.includes('--dev')
+const pattern = `${process.platform === 'win32' ? 'dsh web|@deepseek-ai[\\\\/]dsh[\\\\/].* web' : 'dsh web'}|apps[\\\\/]cli[\\\\/]src[\\\\/]bin\\.ts web`
 
 let pids = []
 try {
@@ -44,12 +47,14 @@ const capture = chunk => {
   }
 }
 
-const [command, args] = process.platform === 'win32' ? [process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/c', 'dsh web --no-open']] : ['dsh', ['web', '--no-open']]
+const [cli, cliArgs] = dev ? ['pnpm', ['dsh', 'web', '--no-open']] : ['dsh', ['web', '--no-open']]
+const [command, args] = process.platform === 'win32' ? [process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/c', [cli, ...cliArgs].join(' ')]] : [cli, cliArgs]
+const cwd = dev ? path.join(homedir(), 'dev', 'deepseek-harness') : undefined
 const startedAt = new Date()
-const child = spawn(command, args, { stdio: ['inherit', 'pipe', 'inherit'] })
+const child = spawn(command, args, {cwd, stdio: ['inherit', 'pipe', 'inherit']})
 serverPid = child.pid ?? 0
 child.stdout.setEncoding('utf8')
-child.stdout.pipe(process.stdout, { end: false })
+child.stdout.pipe(process.stdout, {end: false})
 child.stdout.on('data', capture)
 const cleanup = cleanStateOnSignal(stateName, serverPid)
 child.on('exit', () => {

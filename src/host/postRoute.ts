@@ -1,6 +1,6 @@
-import type { Context } from '@deepseek-ai/cordis'
-import { type ConnectionHostFace, registerPostRoute } from './connection'
-import { REMOTE_PROXY_HEADER } from './remoteProfile'
+import type {Context} from '@deepseek-ai/cordis'
+import {type ConnectionHostFace, registerPostRoute} from './connection'
+import {REMOTE_PROXY_HEADER} from './remoteProfile'
 
 type RouteFetch = (request: Request) => Response | Promise<Response>
 
@@ -34,7 +34,7 @@ interface PostRouteMount {
   handler(c: Context): RouteFetch | undefined
 }
 
-export type BodyRead = { ok: true; body: unknown } | { ok: false; response: Response }
+export type BodyRead = {ok: true; body: unknown} | {ok: false; response: Response}
 
 interface ObserveFace {
   observeSession?(id: string, options: unknown): Promise<unknown>
@@ -43,23 +43,23 @@ interface ObserveFace {
 export type ObserveSession = (id: string, options: unknown) => Promise<unknown>
 
 export function reply(value: unknown): Response {
-  return Response.json(value, { headers: { 'cache-control': 'no-store' } })
+  return Response.json(value, {headers: {'cache-control': 'no-store'}})
 }
 
 export function revisionOf(observation: unknown): string | undefined {
-  const revision = observation !== null && typeof observation === 'object' ? (observation as { revision?: unknown }).revision : undefined
+  const revision = observation !== null && typeof observation === 'object' ? (observation as {revision?: unknown}).revision : undefined
   return typeof revision === 'string' && revision !== '' ? revision : undefined
 }
 
 export function failure(code: string, message: string): Response {
-  return reply({ ok: false, error: { code, message } })
+  return reply({ok: false, error: {code, message}})
 }
 
 export async function readBody(request: Request): Promise<BodyRead> {
   try {
-    return { ok: true, body: await request.json() }
+    return {ok: true, body: await request.json()}
   } catch {
-    return { ok: false, response: failure('dsh-context/bad-request', 'body is not JSON') }
+    return {ok: false, response: failure('dsh-context/bad-request', 'body is not JSON')}
   }
 }
 
@@ -70,7 +70,7 @@ export function observeOf(ctx: Context): ObserveSession | undefined {
 }
 
 export function leaseOf(observation: unknown): () => void {
-  const dispose = (observation as { [Symbol.dispose]?: unknown } | null | undefined)?.[Symbol.dispose]
+  const dispose = (observation as {[Symbol.dispose]?: unknown} | null | undefined)?.[Symbol.dispose]
   return typeof dispose === 'function'
     ? () => {
         dispose.call(observation)
@@ -79,7 +79,7 @@ export function leaseOf(observation: unknown): () => void {
 }
 
 export function mountPostRoute(mount: PostRouteMount): unknown {
-  const { ctx, deps, path, label, gate } = mount
+  const {ctx, deps, path, label, gate} = mount
   return ctx.inject(deps, c => {
     const localFetch = mount.handler(c)
     if (localFetch === undefined) return

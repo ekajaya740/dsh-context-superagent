@@ -1,5 +1,5 @@
-import { BLOCK_OVERHEAD, CHARS_PER_TOKEN, ROLE_OVERHEAD, estimateTextTokens } from '../shared/estimate'
-import { estimateImageTokens } from '../shared/imageTokens'
+import {BLOCK_OVERHEAD, CHARS_PER_TOKEN, ROLE_OVERHEAD, estimateTextTokens} from '../shared/estimate'
+import {estimateImageTokens} from '../shared/imageTokens'
 
 export function estimateToolsTotal(tools: unknown[]): number {
   return tools.length > 0 ? Math.ceil(JSON.stringify(tools).length / CHARS_PER_TOKEN) + BLOCK_OVERHEAD : 0
@@ -12,12 +12,15 @@ export interface ContentBlock {
   arguments?: string
   content?: ContentBlock[]
   callId?: string
-  attachment?: { width?: unknown; height?: unknown } | null
+  attachment?: {width?: unknown; height?: unknown} | null
 }
 
-const textBlockPrice = (block: ContentBlock): number => estimateTextTokens(block.text || '')
+const textBlockPrice = (block: ContentBlock): number => estimateTextTokens(typeof block.text === 'string' ? block.text : '')
 
-const callBlockPrice = (block: ContentBlock): number => Math.ceil((block.name || '').length / CHARS_PER_TOKEN) + Math.ceil((block.arguments || '').length / CHARS_PER_TOKEN) + BLOCK_OVERHEAD
+const callBlockPrice = (block: ContentBlock): number =>
+  Math.ceil((typeof block.name === 'string' ? block.name : '').length / CHARS_PER_TOKEN) +
+  Math.ceil((typeof block.arguments === 'string' ? block.arguments : '').length / CHARS_PER_TOKEN) +
+  BLOCK_OVERHEAD
 
 function sumBlocks(blocks: unknown, type: string, price: (block: ContentBlock) => number): number {
   let tokens = 0
@@ -72,7 +75,7 @@ export function estimateAnswerTokens(blocks: unknown): number {
   return sumBlocks(blocks, 'text', textBlockPrice)
 }
 
-export function estimateMessage(message: { content?: ContentBlock[] } | undefined | null, emptyIsZero = false): number {
+export function estimateMessage(message: {content?: ContentBlock[]} | undefined | null, emptyIsZero = false): number {
   if (emptyIsZero && (message === null || message === undefined || !Array.isArray(message.content) || message.content.length === 0)) return 0
   return estimateBlocks(message?.content) + ROLE_OVERHEAD
 }
@@ -120,12 +123,12 @@ export interface MessageSource {
   name?: string
   plugin?: string
   summary?: string
-  sections?: ({ name?: string } | null)[]
-  changes?: ({ path?: string } | null)[]
+  sections?: ({name?: string} | null)[]
+  changes?: ({path?: string} | null)[]
   senderSessionId?: string
   senderId?: string
   senderName?: string
-  references?: ({ sessionId?: string; label?: string } | null)[]
+  references?: ({sessionId?: string; label?: string} | null)[]
   entries?: unknown
   update?: boolean
   incomplete?: boolean

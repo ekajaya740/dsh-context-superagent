@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import assert from 'node:assert/strict'
-import { act, createElement as h } from 'react'
-import { describe, test } from 'vitest'
-import type { AgentForest, AgentNode } from '../../../src/client/agentTree'
-import type { CommsAgent } from '../../../src/client/commsModel'
-import { MissionPulse } from '../../../src/client/components/missionPulse'
-import { makeRichText } from '../../../src/client/components/richText'
-import type { CommsRow, FleetDelegationRow } from '../../../src/client/fleetDetail'
-import type { IncrementRequest } from '../../../src/client/fleetSeries'
-import { assertElementCount, assertElementExists, assertTextIncludesAll, click, makeKit, mount, query, queryAll, textOfElement, until } from '../helpers/kit'
-import { makeDetails } from './missionPulseFixtures'
+import {act, createElement as h} from 'react'
+import {describe, test} from 'vitest'
+import type {AgentForest, AgentNode} from '../../../src/client/agentTree'
+import type {CommsAgent} from '../../../src/client/commsModel'
+import {MissionPulse} from '../../../src/client/components/missionPulse'
+import {makeRichText} from '../../../src/client/components/richText'
+import type {CommsRow, FleetDelegationRow} from '../../../src/client/fleetDetail'
+import type {IncrementRequest} from '../../../src/client/fleetSeries'
+import {assertElementCount, assertElementExists, assertElementMissing, assertTextIncludesAll, click, keydown, makeKit, mount, press, query, queryAll, textOfElement, until} from '../helpers/kit'
+import {makeDetails} from './missionPulseFixtures'
 
 const kit = makeKit()
 
@@ -17,35 +17,35 @@ const SERIES = new Map<string, readonly IncrementRequest[]>([
   [
     'root',
     [
-      { time: 0, total: 10 },
-      { time: 120_000, total: 20 },
+      {time: 0, total: 10},
+      {time: 120_000, total: 20},
     ],
   ],
   [
     'p1',
     [
-      { time: 0, total: 4 },
-      { time: 240_000, total: 8 },
+      {time: 0, total: 4},
+      {time: 240_000, total: 8},
     ],
   ],
-  ['p2', [{ time: 180_000, total: 6 }]],
+  ['p2', [{time: 180_000, total: 6}]],
 ])
 
 const DELEGATIONS: FleetDelegationRow[] = [
-  { key: 'd1', from: 'root', to: 'p1', time: 0, seq: 1, mode: 'continuable', label: 'Alpha task' },
-  { key: 'd2', from: 'root', to: 'p2', time: 180_000, seq: 2, mode: 'one-shot', label: 'Beta task' },
+  {key: 'd1', from: 'root', to: 'p1', time: 0, seq: 1, mode: 'continuable', label: 'Alpha task'},
+  {key: 'd2', from: 'root', to: 'p2', time: 180_000, seq: 2, mode: 'one-shot', label: 'Beta task'},
 ]
 
 const COMMS: CommsRow[] = [
-  { key: 'r1', to: 'root', from: 'p1', seq: 3, time: 120_000, kind: 'settled', text: 'alpha done', summary: 'alpha report', clipped: true },
-  { key: 'r2', to: 'root', from: 'p2', seq: 4, time: 120_000, kind: 'settled', text: 'beta done', summary: 'beta report' },
-  { key: 'r3', to: 'root', from: 'p1', seq: 5, time: 180_000, kind: 'settled', text: 'alpha more', summary: 'alpha more' },
+  {key: 'r1', to: 'root', from: 'p1', seq: 3, time: 120_000, kind: 'settled', text: 'alpha done', summary: 'alpha report', clipped: true},
+  {key: 'r2', to: 'root', from: 'p2', seq: 4, time: 120_000, kind: 'settled', text: 'beta done', summary: 'beta report'},
+  {key: 'r3', to: 'root', from: 'p1', seq: 5, time: 180_000, kind: 'settled', text: 'alpha more', summary: 'alpha more'},
 ]
 
 const AGENTS = new Map<string, CommsAgent>([
-  ['root', { id: 'root', name: 'Root Agent', role: 'lead', self: true, hue: 'rgb(10, 20, 30)' }],
-  ['p1', { id: 'p1', name: 'Alpha Worker', role: 'subagent', self: false, hue: 'rgb(40, 50, 60)' }],
-  ['p2', { id: 'p2', name: 'Beta Worker', role: 'subagent', self: false, hue: 'rgb(70, 80, 90)' }],
+  ['root', {id: 'root', name: 'Root Agent', role: 'lead', self: true, hue: 'rgb(10, 20, 30)'}],
+  ['p1', {id: 'p1', name: 'Alpha Worker', role: 'subagent', self: false, hue: 'rgb(40, 50, 60)'}],
+  ['p2', {id: 'p2', name: 'Beta Worker', role: 'subagent', self: false, hue: 'rgb(70, 80, 90)'}],
 ])
 
 function flagOf(container: HTMLElement, minute: string): HTMLButtonElement {
@@ -75,7 +75,7 @@ function makePulse(details: ReturnType<typeof makeDetails>, overrides: Record<st
     onOpen: () => {},
     onEnter: () => {},
     rich: makeRichText(kit),
-    increment: { series: SERIES, pending: false, failed: false, retry: () => {} },
+    increment: {series: SERIES, pending: false, failed: false, retry: () => {}},
     t: kit.t,
     ...overrides,
   })
@@ -96,6 +96,13 @@ describe('PulseIncrement in MissionPulse', () => {
     await until(() => textOfElement(m.container, '.lc-pulse-inspector').includes('Alpha task'), 'delegation inspector never opened')
     assertTextIncludesAll(textOfElement(m.container, '.lc-pulse-inspector'), ['Alpha task'], 'the delegated duty stays visible')
     assert.ok(textOfElement(m.container, '.lc-inc-side-title h3').includes(kit.t('fleet.increment.ledgerMinute')))
+
+    await click(flagOf(m.container, '0:00 ·'))
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 0)
+    assertElementCount(m.container, '.lc-pulse-selection', 0)
+    assertElementCount(m.container, '.lc-pulse-event-selected', 0)
+    assertElementCount(m.container, '.lc-inc-cursor', 0)
+    assert.ok(textOfElement(m.container, '.lc-inc-side-title h3').includes(kit.t('fleet.increment.ledgerFull')))
     await m.unmount()
   })
 
@@ -112,6 +119,41 @@ describe('PulseIncrement in MissionPulse', () => {
     await until(() => textOfElement(m.container, '.lc-pulse-inspector').includes('beta report'), 'second report never opened')
     assert.deepEqual(details.requestFull.mock.calls, [['root']], 'an unclipped report must not refetch')
     assert.ok(textOfElement(m.container, '.lc-pulse-selection').includes('Beta Worker'))
+
+    await click(flagOf(m.container, '0:02 ·'))
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 0)
+    assertElementCount(m.container, '.lc-pulse-selection', 0)
+    assertElementCount(m.container, '.lc-pulse-event-selected', 0)
+    assert.ok(!textOfElement(m.container, '.lc-pulse-inspector').includes('beta report'), 'deselecting a flag closes the inspector detail')
+
+    await click(flagOf(m.container, '0:02 ·'))
+    await until(() => textOfElement(m.container, '.lc-pulse-inspector').includes('alpha report'), 're-clicking after clear starts from the first event')
+    assert.deepEqual(details.requestFull.mock.calls, [['root'], ['root']], 'cycling back after deselect refetches a clipped report again')
+    await m.unmount()
+  })
+
+  test('Escape clears a flag selection and pin while preserving a newer manual agent filter', async () => {
+    const details = makeDetails()
+    const m = await mount(makePulse(details))
+    await click(flagOf(m.container, '0:00 ·'))
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 1)
+    assert.ok(textOfElement(m.container, '.lc-pulse-selection').includes('Alpha Worker'))
+
+    await click(query(m.container, '.lc-inc-row:nth-child(3)'))
+    assert.ok(textOfElement(m.container, '.lc-pulse-selection').includes('Beta Worker'))
+    await keydown('Escape', window)
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 0)
+    assertElementCount(m.container, '.lc-inc-cursor', 0)
+    assert.ok(textOfElement(m.container, '.lc-pulse-selection').includes('Beta Worker'), 'Escape keeps an agent filter that was chosen after the flag click')
+
+    await click(flagOf(m.container, '0:00 ·'))
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 1)
+    assert.ok(textOfElement(m.container, '.lc-pulse-selection').includes('Alpha Worker'))
+    const cleared = await press(flagOf(m.container, '0:00 ·'), {key: 'Escape'})
+    assert.equal(cleared.ev.defaultPrevented, true)
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 0)
+    assertElementCount(m.container, '.lc-pulse-selection', 0)
+    assertElementMissing(document.body, '.lc-flagtip')
     await m.unmount()
   })
 
@@ -141,11 +183,11 @@ describe('PulseIncrement in MissionPulse', () => {
         report: 'alpha crash report',
       },
     ]
-    const m = await mount(makePulse(details, { comms, delegations: [] }))
+    const m = await mount(makePulse(details, {comms, delegations: []}))
     const flag = flagOf(m.container, '0:02 ·')
     assert.equal(flag.getAttribute('title'), null)
     await act(async () => {
-      flag.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
+      flag.dispatchEvent(new PointerEvent('pointerover', {bubbles: true, pointerType: 'mouse'}))
     })
     const tip = query(document.body, '.lc-flagtip')
     assert.equal(flag.getAttribute('aria-describedby'), tip.id)
@@ -163,7 +205,7 @@ describe('PulseIncrement in MissionPulse', () => {
     assertElementCount(m.container, '.lc-pulse-event-selected', 1)
     assertElementCount(document.body, '.lc-flagtip-item.is-selected', 1)
     await act(async () => {
-      flag.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: document.body }))
+      flag.dispatchEvent(new PointerEvent('pointerout', {bubbles: true, relatedTarget: document.body}))
     })
     assert.equal(document.body.querySelector('.lc-flagtip'), null)
     assertElementCount(m.container, '.lc-inc-tip', 1)
@@ -172,7 +214,7 @@ describe('PulseIncrement in MissionPulse', () => {
 
   test('an undefined session keeps the empty card instead of building a chart', async () => {
     const details = makeDetails()
-    const m = await mount(makePulse(details, { sessionId: undefined, increment: { series: new Map<string, readonly IncrementRequest[]>(), pending: false, failed: false, retry: () => {} } }))
+    const m = await mount(makePulse(details, {sessionId: undefined, increment: {series: new Map<string, readonly IncrementRequest[]>(), pending: false, failed: false, retry: () => {}}}))
     assertElementExists(m.container, '.lc-inc-empty')
     assertElementCount(m.container, '.lc-inc-flag', 0)
     await m.unmount()
@@ -199,15 +241,15 @@ describe('PulseIncrement in MissionPulse', () => {
     })
     const forest: AgentForest = {
       nodes: [
-        node('root', 'Root Agent', { billed: 2_000_000, isCurrent: true, subagent: false }),
-        node('p1', 'Alpha Worker', { costUsage: { provider: { model: { peak: { uncached: 200_000, cacheRead: 200_000, cacheWrite: 50_000, output: 50_000 } } } } }),
-        node('p2', 'Beta Worker', { billed: 300_000 }),
+        node('root', 'Root Agent', {billed: 2_000_000, isCurrent: true, subagent: false}),
+        node('p1', 'Alpha Worker', {costUsage: {provider: {model: {peak: {uncached: 200_000, cacheRead: 200_000, cacheWrite: 50_000, output: 50_000}}}}}),
+        node('p2', 'Beta Worker', {billed: 300_000}),
       ],
       edges: [],
       solo: false,
     }
     const details = makeDetails()
-    const m = await mount(makePulse(details, { forest }))
+    const m = await mount(makePulse(details, {forest}))
     assert.equal(textOfElement(m.container, '.lc-inc-side-title h3'), kit.t('fleet.increment.ledgerFull'))
     assert.equal(textOfElement(m.container, '.lc-inc-side-total b'), '2.8M')
     assert.deepEqual(
@@ -225,12 +267,28 @@ describe('PulseIncrement in MissionPulse', () => {
     const details = makeDetails()
     const m = await mount(makePulse(details))
     await act(async () => {
-      query(m.container, '.lc-inc-layer[data-agent="p1"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      query(m.container, '.lc-inc-layer[data-agent="p1"]').dispatchEvent(new MouseEvent('click', {bubbles: true}))
     })
     await until(() => queryAll(m.container, '.lc-inc-row.is-selected').length === 1, 'layer never selected its agent')
     assert.deepEqual(details.prioritize.mock.calls, [['p1']])
     assert.equal(queryAll(m.container, '.lc-inc-row.is-selected .lc-inc-row-name')[0]?.textContent, 'Alpha Worker')
     assert.ok(textOfElement(m.container, '.lc-pulse-selection').includes('Alpha Worker'))
+    await m.unmount()
+  })
+
+  test('closing the event inspector detail also releases the flag pin and flag-owned agent filter', async () => {
+    const details = makeDetails()
+    const m = await mount(makePulse(details))
+    await click(flagOf(m.container, '0:00 ·'))
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 1)
+    assertElementCount(m.container, '.lc-inc-cursor', 1)
+    assert.ok(textOfElement(m.container, '.lc-pulse-selection').includes('Alpha Worker'))
+
+    await click(query<HTMLButtonElement>(m.container, '.lc-pulse-inspector .lc-comms-detail-close'))
+    assertElementCount(m.container, '.lc-inc-flag.is-active', 0)
+    assertElementCount(m.container, '.lc-inc-cursor', 0)
+    assertElementCount(m.container, '.lc-pulse-selection', 0)
+    assertElementCount(m.container, '.lc-inc-side.is-minute', 0)
     await m.unmount()
   })
 })

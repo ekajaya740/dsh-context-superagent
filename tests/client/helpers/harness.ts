@@ -1,9 +1,9 @@
-import type { ClientCtx, LocaleService, SlotRegistration, SlotsService } from '../../../src/client/services'
-import { makeTranslate } from './kit'
+import type {ClientCtx, LocaleService, SlotRegistration, SlotsService} from '../../../src/client/services'
+import {makeTranslate} from './kit'
 
 interface SlotEntry {
   registration: SlotRegistration
-  component: (props: { sessionId?: string } & Record<string, unknown>) => unknown
+  component: (props: {sessionId?: string} & Record<string, unknown>) => unknown
 }
 
 class TestSlots implements SlotsService {
@@ -13,8 +13,8 @@ class TestSlots implements SlotsService {
     return callback()
   }
 
-  register(registration: SlotRegistration, component: (props: { sessionId?: string } & Record<string, unknown>) => unknown): unknown {
-    const entry: SlotEntry = { registration, component }
+  register(registration: SlotRegistration, component: (props: {sessionId?: string} & Record<string, unknown>) => unknown): unknown {
+    const entry: SlotEntry = {registration, component}
     this.seated.push(entry)
     return () => {
       const i = this.seated.indexOf(entry)
@@ -22,15 +22,15 @@ class TestSlots implements SlotsService {
     }
   }
 
-  entries(name: string): { component: SlotEntry['component']; options: { key?: string; id?: string; order?: number; priority?: number }; locale?: string }[] {
+  entries(name: string): {component: SlotEntry['component']; options: {key?: string; id?: string; order?: number; priority?: number}; locale?: string}[] {
     return this.of(name).map(e => ({
       component: e.component,
       options: {
-        ...(e.registration.key !== undefined ? { key: e.registration.key } : {}),
-        ...(e.registration.id !== undefined ? { id: e.registration.id } : {}),
-        ...(e.registration.order !== undefined ? { order: e.registration.order } : {}),
+        ...(e.registration.key !== undefined ? {key: e.registration.key} : {}),
+        ...(e.registration.id !== undefined ? {id: e.registration.id} : {}),
+        ...(e.registration.order !== undefined ? {order: e.registration.order} : {}),
       },
-      ...(e.registration.locale !== undefined ? { locale: e.registration.locale } : {}),
+      ...(e.registration.locale !== undefined ? {locale: e.registration.locale} : {}),
     }))
   }
 
@@ -55,8 +55,8 @@ export class TestLocale implements LocaleService {
     return makeTranslate(this.active, this.namespaces.get(ns))
   }
 
-  getLocale(): { active: string } {
-    return { active: this.active }
+  getLocale(): {active: string} {
+    return {active: this.active}
   }
 }
 
@@ -69,8 +69,10 @@ export class TestClientCtx {
   readonly slots = new TestSlots()
   readonly locale: TestLocale
   private readonly services = new Map<string, unknown>()
-  private readonly pending: { deps: string[]; cb: (ctx: TestClientCtx) => (() => void) | void }[] = []
+  private readonly pending: {deps: string[]; cb: (ctx: TestClientCtx) => (() => void) | void}[] = []
   private readonly disposers: (() => void)[] = []
+  private readonly listenerOffs = new Set<() => void>()
+  private readonly listeners = new Map<string, Set<(...args: unknown[]) => void>>()
 
   constructor(options: TestClientCtxOptions = {}) {
     this.locale = new TestLocale(options.locale ?? 'en')
@@ -81,9 +83,32 @@ export class TestClientCtx {
     return this.services.get(name)
   }
 
+  on(name: string, cb: (...args: unknown[]) => void): () => void {
+    let set = this.listeners.get(name)
+    if (set === undefined) {
+      set = new Set()
+      this.listeners.set(name, set)
+    }
+    set.add(cb)
+    let active = true
+    const off = (): void => {
+      if (!active) return
+      active = false
+      this.listenerOffs.delete(off)
+      set.delete(cb)
+    }
+    this.listenerOffs.add(off)
+    return off
+  }
+
+  private emitService(name: string, value: unknown): void {
+    for (const cb of [...(this.listeners.get('internal/service') ?? [])]) cb(name, value)
+  }
+
   setService(name: string, service: unknown): void {
     this.services.set(name, service)
-    if (!(name in this)) Object.defineProperty(this, name, { get: () => this.services.get(name), configurable: true })
+    if (!(name in this)) Object.defineProperty(this, name, {get: () => this.services.get(name), configurable: true})
+    this.emitService(name, service)
     for (let i = this.pending.length - 1; i >= 0; i--) {
       const p = this.pending[i]
       if (p.deps.every(d => this.services.has(d))) {
@@ -93,7 +118,12 @@ export class TestClientCtx {
     }
   }
 
-  inject(deps: string[] | Record<string, unknown>, cb: (ctx: TestClientCtx) => (() => void) | void): { dispose: () => Promise<void> } {
+  removeService(name: string): void {
+    this.services.delete(name)
+    this.emitService(name, undefined)
+  }
+
+  inject(deps: string[] | Record<string, unknown>, cb: (ctx: TestClientCtx) => (() => void) | void): {dispose: () => Promise<void>} {
     const list = Array.isArray(deps) ? deps : Object.keys(deps)
     let ran = false
     let disposed = false
@@ -124,7 +154,7 @@ export class TestClientCtx {
       }
     }
     if (list.every(d => this.services.has(d))) wrapped(this)
-    else this.pending.push({ deps: list, cb: wrapped })
+    else this.pending.push({deps: list, cb: wrapped})
     return fiber
   }
 
@@ -137,6 +167,8 @@ export class TestClientCtx {
 
   dispose(): void {
     while (this.disposers.length > 0) this.disposers.pop()?.()
+    for (const off of [...this.listenerOffs]) off()
+    this.listeners.clear()
   }
 }
 
@@ -145,12 +177,12 @@ export function asClientCtx(ctx: TestClientCtx): ClientCtx {
 }
 
 export class TestSessions {
-  readonly bails: { scope: unknown; event: string; payload: unknown }[] = []
+  readonly bails: {scope: unknown; event: string; payload: unknown}[] = []
 
-  scope(_id: string): { bail(subject: unknown, event: string, payload: unknown): boolean } | undefined {
+  scope(_id: string): {bail(subject: unknown, event: string, payload: unknown): boolean} | undefined {
     return {
       bail: (subject, event, payload) => {
-        this.bails.push({ scope: subject, event, payload })
+        this.bails.push({scope: subject, event, payload})
         return true
       },
     }

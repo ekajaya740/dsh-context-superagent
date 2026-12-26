@@ -3,8 +3,8 @@ Copyright 2026 ekajaya740 and contributors
 
 This project is a fork of dsh-context:
   https://github.com/bowenliang123/dsh-context
-  Upstream commit: d6a29c8cf17e00ed1080615f15de50a980007c1d
-  Upstream version: 0.99.1
+  Upstream commit: f95b48e9e1a4b16126e2fd4d0889f5c2b1650b7c
+  Upstream version: 0.100.1
   Upstream license: Apache License 2.0
 
 The original dsh-context project is Copyright bowenliang123 and contributors.

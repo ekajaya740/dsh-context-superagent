@@ -2,7 +2,7 @@
 
 # dsh-context-superagent
 
-> **Superagent 分支。** `dsh-context-superagent` 是 [dsh-context](https://github.com/bowenliang123/dsh-context) 的开源分支（Apache-2.0，上游提交 `d6a29c8`，版本 `0.99.1`）。原项目与贡献者在 `LICENSE`、`NOTICE` 和本 README 中保留署名。本分支注册为 `dsh-context-superagent`，保留上游 `/api/dsh-context/*` 路由以兼容 Superagent 客户端，并让 Fleet 视图对齐 Superagent Session。
+> **Superagent 分支。** `dsh-context-superagent` 是 [dsh-context](https://github.com/bowenliang123/dsh-context) 的开源分支（Apache-2.0，上游提交 `f95b48e`，版本 `0.100.1`）。原项目与贡献者在 `LICENSE`、`NOTICE` 和本 README 中保留署名。本分支注册为 `dsh-context-superagent`，保留上游 `/api/dsh-context/*` 路由以兼容 Superagent 客户端，并让 Fleet 视图对齐 Superagent Session。
 >
 > 当 Superagent 运行在某个 DSH 配置中时，本分支通过 `GET /api/dsh-context-superagent/fleet`（桥接到 `/orchestrator/api/fleet`）读取实时 Fleet，并把 Superagent 的 worker 与 subagent 挂到主 Session 下。默认读取当前配置；如需从当前配置检查另一个配置，在 **插件设置** 中填写该配置的 DSH Web 基础 URL 与 `dsh web` 令牌（**Superagent 配置 URL**、**Superagent 配置令牌**），插件宿主会把 `/api/dsh-context/*` 与 Fleet 请求代理到该配置。没有 Superagent 时行为与上游 `dsh-context` 相同。
 >
@@ -55,6 +55,7 @@
 | [<img src="https://cdn.jsdelivr.net/gh/bowenliang123/dsh-context@main/docs/sponsors/modelgo.png" alt="ModelGo" width="96" height="96">](https://modelgo.ai/?utm_source=dsh-context&utm_medium=sponsorship&utm_content=readme&campaign_id=dsh-context&ad_group_id=readme) | **ModelGo**<br>企业级 AI 大模型 API，一个 API Key 调用 Claude、GPT、Gemini、DeepSeek 等热门模型及图片、语音、视频多模态模型；注册享 6 折 DeepSeek V4.1 Flash，首充最高赠 25 美元。 **[注册领取 →](https://modelgo.ai/?utm_source=dsh-context&utm_medium=sponsorship&utm_content=readme&campaign_id=dsh-context&ad_group_id=readme)** |
 | [<img src="https://cdn.jsdelivr.net/gh/bowenliang123/dsh-context@main/docs/sponsors/88api.png" alt="88API" width="96" height="96">](https://dsh-context.dev/c/88api)                                                                                                     | **88API**<br>一个 Key 接入 Claude、GPT、Gemini 等主流模型，按量计费、可开票。 **[立即注册 →](https://dsh-context.dev/c/88api)**                                                                                                                                                                                                      |
 | [<img src="https://cdn.jsdelivr.net/gh/bowenliang123/dsh-context@main/docs/sponsors/subrouter.png" alt="SubRouter" width="96" height="96">](https://dsh-context.dev/c/subrouter)                                                                                         | **SubRouter**<br>一个密钥用遍 Claude、GPT、Gemini、DeepSeek 等数百个模型，价格低于官方，注册送 100 万 Token。 **[注册领取 →](https://dsh-context.dev/c/subrouter)**                                                                                                                                                                  |
+| [<img src="https://cdn.jsdelivr.net/gh/bowenliang123/dsh-context@main/docs/sponsors/cheso.png" alt="Cheso AI" width="96" height="96">](https://dsh-context.dev/c/cheso)                                                                                                  | **Cheso AI**<br>腾讯 AI 创意平台，Agent 与画布协作轻松创作 PPT、海报、3D 作品与动效视频；注册即送 2000+ 免费 AI 积分。 **[注册领取 →](https://dsh-context.dev/c/cheso)**                                                                                                                                                             |
 | [<img src="https://cdn.jsdelivr.net/gh/bowenliang123/dsh-context@main/docs/sponsors/powercontext.png" alt="PowerContext" width="96" height="96">](https://dsh-context.dev/c/powercontext)                                                                                | **PowerContext**<br>OceanBase 开源的 Agent 记忆与上下文引擎，跨会话召回，SWE-bench Pro 实测输入 Token 减少约 25%。 **[GitHub →](https://dsh-context.dev/c/powercontext)**                                                                                                                                                            |
 
 </details>
@@ -283,7 +284,7 @@ dsh plugin --profile web update dsh-context@latest
 
 - **缓存占用** — 插件只把每个会话的精简摘要（组成、计数、成本/耗时、模型信息）写入 dsh 的投影缓存；体量较大的逐事件明细（surface 文本、请求拆分、文件操作、命令程序、span）会在面板需要时从持久日志重新汇总，因此即使会话很长，缓存也能保持很小。明细视图会从持久日志分段加载完整的请求、轮次、事件、surface 节点、存档、文件操作、命令与 span，并在打开对应卡片时按需加载。
 - **估算值与实际值** — 各类别数值采用 dsh 自身的固定密度启发式算法（与内置 Token 计量器相同）；在时间线图中固定某一步后，其明细会在估算值旁显示服务商报告的实际值，而 Token 卡片则将 ≈ 估算的组成占比与服务商精确报告的计费总量并列呈现。
-- **兼容性** — 通过同一条由数据形状驱动的代码路径，支持 V4 会话日志格式的 `@deepseek-ai/dsh` **0.2.0-rc.2 及更高版本**（`0.2.0` 与 `0.2.1` 系列已在各自的 rc.2 版本上验证，`0.2.2` 系列已在 rc.1 版本上验证，`0.3.0` 系列已在 `0.3.0-rc.5` 上验证）。各版本支持情况及验证方式见：[docs/compatibility.md](docs/compatibility.md)。
+- **兼容性** — 通过同一条由数据形状驱动的代码路径，支持 V4 会话日志格式的 `@deepseek-ai/dsh` **0.2.0-rc.2 及更高版本**（`0.2.0` 与 `0.2.1` 系列已在各自的 rc.2 版本上验证，`0.2.2` 系列已在 rc.1 版本上验证，`0.3.0` 系列已在 `0.3.0-rc.5` 上验证，`0.4.0` 系列已在 `0.4.0-alpha.1` 上验证）。各版本支持情况及验证方式见：[docs/compatibility.md](docs/compatibility.md)。
 - **国际化** — UI 支持简体中文、英语、日语、西班牙语、法语、德语、俄语和葡萄牙语（切换语言需 dsh 0.2.2+；更早的支持版本仅提供中文和英语）。
 
 ## 喜欢它？

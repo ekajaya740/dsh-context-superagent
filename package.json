@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-superagent",
-  "version": "0.99.1-superagent.0",
+  "version": "0.100.1-superagent.0",
   "description": "A DeepSeek Harness plugin forked from dsh-context to align context and Fleet views with Superagent sessions.",
   "icon": "icon.svg",
   "author": "bowenliang123",
@@ -15,7 +15,7 @@
   "type": "module",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.3.0-rc.2"
+    "dsh": ">=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.3.0-rc.2 || >=0.4.0-alpha.1"
   },
   "devEngines": {
     "runtime": [
@@ -57,6 +57,7 @@
     "cleantmp": "bun scripts/cleanTmp.mjs",
     "watch": "bun scripts/watch.mjs",
     "web": "bun scripts/web.mjs",
+    "webdev": "bun scripts/web.mjs --dev",
     "typecheck": "bun check --no-script -p tsconfig.tests.json --incremental",
     "test": "bun scripts/test.mjs",
     "release": "bun scripts/run-bash.mjs scripts/publish.sh",
@@ -78,14 +79,6 @@
         "@deepseek-ai/dsh-client-ui-sidebar-right"
       ],
       "platform": "web"
-    },
-    "compatibility": {
-      "dshReleases": {
-        "0.2.0-rc.2+": "compatible",
-        "0.2.1-rc.2+": "compatible",
-        "0.2.2-rc.1+": "compatible",
-        "0.3.0-rc.5+": "compatible"
-      }
     }
   },
   "keywords": [
@@ -104,8 +97,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4 || >=4.0.6-alpha.2 <5.0.0",
-    "@deepseek-ai/dsh-client-ui-primitives": ">=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.3.0-rc.2",
-    "@deepseek-ai/dsh-session": ">=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.3.0-rc.2 || >=0.4.0-alpha.1",
+    "@deepseek-ai/dsh-session": ">=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.3.0-rc.2 || >=0.4.0-alpha.1",
     "@deepseek-ai/schemastery": "^3.18.2 || >=3.18.6-alpha.2 <4.0.0",
     "react": "^18.3.1 || ^19.3.1",
     "react-dom": "^18.3.1 || ^19.3.1"
@@ -132,8 +125,8 @@
     "@deepseek-ai/schemastery": "3.19.0",
     "@shikijs/langs": "^4.6.1",
     "@stylistic/eslint-plugin": "^5.10.0",
-    "@tailwindcss/node": "4.3.3",
-    "@tailwindcss/oxide": "4.3.3",
+    "@tailwindcss/node": "4.3.5",
+    "@tailwindcss/oxide": "4.3.5",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^18.3.33",
@@ -166,7 +159,12 @@
     "semver": "^7.8.6",
     "shiki": "^4.6.1",
     "simple-icons": "16.38.1",
-    "typescript": "7.1.2",
     "zustand": "~4.4.7"
+  },
+  "workspaces": [
+    "."
+  ],
+  "overrides": {
+    "zod": "^4.6.6"
   }
 }
